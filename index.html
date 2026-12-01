@@ -246,6 +246,9 @@ $('accountPage').classList.add('hidden');
   $('welcome').textContent='Welcome, '+(profile.display_name || 'MotorTrader member');
   $('accountInfo').textContent='Account type: '+profile.account_type;
   $('postJob').classList.toggle('hidden', profile.account_type !== 'customer');
+  $('postJob').classList.add('hidden');
+$('jobs').parentElement.parentElement.classList.add('hidden');
+$('mechanicSetup').classList.add('hidden');
   $('mechanicSetup').classList.toggle('hidden', !['mechanic','garage'].includes(profile.account_type));
   await refreshJobs();
 }
