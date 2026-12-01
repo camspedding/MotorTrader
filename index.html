@@ -24,12 +24,57 @@ textarea{min-height:90px;resize:vertical}label{font-size:13px;color:#d7dadd;font
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hidden{display:none!important}
 .status{padding:12px;border-radius:10px;background:#25292c;color:#dce1e5;margin:12px 0;white-space:pre-wrap}
 .job{border-top:1px solid var(--line);padding:14px 0}.job:first-child{border-top:0}.job h3{margin:0 0 5px}.tag{display:inline-block;border:1px solid #555;border-radius:30px;padding:3px 9px;color:#ffb078;font-size:12px;margin:4px 4px 4px 0}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.dashboard-button {
+  background: #222529;
+  color: white;
+  border: 1px solid #41454a;
+  border-radius: 14px;
+  padding: 22px 10px;
+  min-height: 125px;
+  font-size: 19px;
+  line-height: 1.8;
+}
+
+.dashboard-button:hover {
+  border-color: var(--orange);
+  background: #303338;
+}
+
+.dashboard-button small {
+  display: block;
+  color: #aeb3b8;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+@media(max-width:520px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 .small{font-size:12px;color:var(--muted)}footer{color:#858b91;text-align:center;font-size:12px;padding:24px}
 @media(max-width:520px){.row{grid-template-columns:1fr}h1{font-size:28px}}
 </style>
 </head>
 <body>
-<header><div class="brand">MOTOR<span>TRADER</span></div><button id="signout" class="secondary hidden">Sign out</button></header>
+
+<header>
+  <div class="brand">MOTOR<span>TRADER</span></div>
+  <div style="display:flex;gap:8px">
+    <button id="homeButton" class="secondary hidden">Home</button>
+    <button id="signout" class="secondary hidden">Sign out</button>
+  </div>
+</header>
+
 <main>
 <section class="hero">
 <div class="eyebrow">Built for the people who keep cars moving</div>
@@ -64,6 +109,69 @@ textarea{min-height:90px;resize:vertical}label{font-size:13px;color:#d7dadd;font
 <h2 id="welcome">Welcome</h2><p id="accountInfo"></p>
 </div>
 <section id="mechanicSetup" class="card hidden">
+  
+<section id="homeDashboard" class="card">
+  <h2>What would you like to do?</h2>
+  <p>Everything automotive, all in one place.</p>
+
+  <div class="dashboard-grid">
+    <button class="dashboard-button" data-page="postJob">
+      🔧<br>Fix My Car
+      <small>Find help with repairs</small>
+    </button>
+
+    <button class="dashboard-button" data-page="buyCar">
+      🚘<br>Buy a Car
+      <small>Browse vehicles for sale</small>
+    </button>
+
+    <button class="dashboard-button" data-page="sellCar">
+      💷<br>Sell My Car
+      <small>Advertise your vehicle</small>
+    </button>
+
+    <button class="dashboard-button" data-page="tradeCar">
+      🔄<br>Trade My Car
+      <small>Explore vehicle exchanges</small>
+    </button>
+
+    <button class="dashboard-button" data-page="findMechanic">
+      🛠️<br>Find a Mechanic
+      <small>Find local professionals</small>
+    </button>
+
+    <button class="dashboard-button" data-page="accountPage">
+      👤<br>My Account
+      <small>Manage your profile</small>
+    </button>
+  </div>
+</section>
+
+<section id="buyCar" class="card hidden">
+  <h2>Buy a Car</h2>
+  <p>Browse vehicles listed on MotorTrader. Coming soon!</p>
+</section>
+
+<section id="sellCar" class="card hidden">
+  <h2>Sell My Car</h2>
+  <p>Vehicle advertising is coming soon!</p>
+</section>
+
+<section id="tradeCar" class="card hidden">
+  <h2>Trade My Car</h2>
+  <p>Vehicle exchanges are coming soon!</p>
+</section>
+
+<section id="findMechanic" class="card hidden">
+  <h2>Find a Mechanic</h2>
+  <p>Explore available repair requests and mechanic services.</p>
+</section>
+
+<section id="accountPage" class="card hidden">
+  <h2>My Account</h2>
+  <p id="accountDetails"></p>
+</section>
+
 <h2>Set up your mechanic profile</h2>
 <label>Business / trading name</label><input id="businessName" placeholder="Your garage or trading name">
 <label>Postcode</label><input id="mechanicPostcode" placeholder="e.g. BS1 4DJ">
@@ -125,7 +233,16 @@ async function showApp(user){
   const {data:profile,error} = await db.from('profiles').select('*').eq('id',user.id).single();
   if(error){message('authStatus','Signed in, but profile could not be loaded: '+error.message);return;}
   currentProfile=profile;
+  
+$('homeDashboard').classList.remove('hidden');
+$('buyCar').classList.add('hidden');
+$('sellCar').classList.add('hidden');
+$('tradeCar').classList.add('hidden');
+$('findMechanic').classList.add('hidden');
+$('accountPage').classList.add('hidden');
+
   $('auth').classList.add('hidden'); $('app').classList.remove('hidden'); $('signout').classList.remove('hidden');
+  $('homeButton').classList.remove('hidden');
   $('welcome').textContent='Welcome, '+(profile.display_name || 'MotorTrader member');
   $('accountInfo').textContent='Account type: '+profile.account_type;
   $('postJob').classList.toggle('hidden', profile.account_type !== 'customer');
@@ -175,6 +292,35 @@ async function refreshJobs(){
 }
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 $('refreshJobs').onclick=refreshJobs;
+
+$('homeButton').onclick = () => {
+  ['postJob','buyCar','sellCar','tradeCar',
+   'findMechanic','accountPage','mechanicSetup'].forEach(id => {
+    $(id).classList.add('hidden');
+  });
+  $('homeDashboard').classList.remove('hidden');
+};
+
+
+document.querySelectorAll('.dashboard-button').forEach(button => {
+  button.onclick = () => {
+    const page = button.dataset.page;
+
+    ['homeDashboard','postJob','buyCar','sellCar',
+     'tradeCar','findMechanic','accountPage',
+     'mechanicSetup'].forEach(id => {
+      $(id).classList.add('hidden');
+    });
+
+    $(page).classList.remove('hidden');
+
+    if(page === 'accountPage') {
+      $('accountDetails').textContent =
+        'Account type: ' + currentProfile.account_type;
+    }
+  };
+});
+
 db.auth.onAuthStateChange((_event,session)=>{if(session) setTimeout(()=>showApp(session.user),0);});
 loadSession();
 </script>
