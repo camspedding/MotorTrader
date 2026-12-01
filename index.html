@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -6,65 +7,212 @@
 <meta name="theme-color" content="#111111">
 <title>MotorTrader – Early Access</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--bg:#101112;--panel:#1b1d1f;--line:#303337;--orange:#ff791f;--muted:#aeb3b8;--white:#f6f6f6}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:16px system-ui,-apple-system,sans-serif}
-header{padding:22px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
-.brand{font-size:24px;font-weight:850;letter-spacing:-.8px}.brand span{color:var(--orange)}
-main{max-width:760px;margin:auto;padding:20px 16px 60px}
-.hero{padding:24px 4px}.eyebrow{color:var(--orange);font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase}
-h1{font-size:32px;line-height:1.1;margin:9px 0}p{color:var(--muted);line-height:1.5}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-button,.button{border:0;border-radius:10px;background:var(--orange);color:#171717;padding:12px 16px;font-weight:750;font-size:15px;cursor:pointer}
-button.secondary{background:#292c30;color:var(--white);border:1px solid var(--line)}
-button:disabled{opacity:.55}
-input,select,textarea{width:100%;background:#111315;border:1px solid #41454a;color:var(--white);border-radius:10px;padding:12px;margin:6px 0 14px;font:inherit}
-textarea{min-height:90px;resize:vertical}label{font-size:13px;color:#d7dadd;font-weight:650}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hidden{display:none!important}
-.status{padding:12px;border-radius:10px;background:#25292c;color:#dce1e5;margin:12px 0;white-space:pre-wrap}
-.job{border-top:1px solid var(--line);padding:14px 0}.job:first-child{border-top:0}.job h3{margin:0 0 5px}.tag{display:inline-block;border:1px solid #555;border-radius:30px;padding:3px 9px;color:#ffb078;font-size:12px;margin:4px 4px 4px 0}
+:root {
+  --bg:#101112;
+  --panel:#1b1d1f;
+  --line:#303337;
+  --orange:#ff791f;
+  --muted:#aeb3b8;
+  --white:#f6f6f6;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--white);
+  font:16px system-ui,-apple-system,sans-serif;
+}
+
+header {
+  padding:22px 18px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+
+.brand {
+  font-size:24px;
+  font-weight:850;
+  letter-spacing:-.8px;
+}
+
+.brand span { color:var(--orange); }
+
+main {
+  max-width:760px;
+  margin:auto;
+  padding:20px 16px 60px;
+}
+
+.hero { padding:24px 4px; }
+
+.eyebrow {
+  color:var(--orange);
+  font-weight:700;
+  font-size:13px;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+
+h1 {
+  font-size:32px;
+  line-height:1.1;
+  margin:9px 0;
+}
+
+p {
+  color:var(--muted);
+  line-height:1.5;
+}
+
+.card {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:18px;
+  margin:16px 0;
+}
+
+.tabs {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+
+button,.button {
+  border:0;
+  border-radius:10px;
+  background:var(--orange);
+  color:#171717;
+  padding:12px 16px;
+  font-weight:750;
+  font-size:15px;
+  cursor:pointer;
+}
+
+button.secondary {
+  background:#292c30;
+  color:var(--white);
+  border:1px solid var(--line);
+}
+
+button:disabled { opacity:.55; }
+
+input,select,textarea {
+  width:100%;
+  background:#111315;
+  border:1px solid #41454a;
+  color:var(--white);
+  border-radius:10px;
+  padding:12px;
+  margin:6px 0 14px;
+  font:inherit;
+}
+
+textarea {
+  min-height:90px;
+  resize:vertical;
+}
+
+label {
+  font-size:13px;
+  color:#d7dadd;
+  font-weight:650;
+  display:block;
+}
+
+.row {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.hidden { display:none!important; }
+
+.status {
+  padding:12px;
+  border-radius:10px;
+  background:#25292c;
+  color:#dce1e5;
+  margin:12px 0;
+  white-space:pre-wrap;
+}
 
 .dashboard-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin-top: 20px;
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+  margin-top:20px;
 }
 
 .dashboard-button {
-  background: #222529;
-  color: white;
-  border: 1px solid #41454a;
-  border-radius: 14px;
-  padding: 22px 10px;
-  min-height: 125px;
-  font-size: 19px;
-  line-height: 1.8;
+  background:#222529;
+  color:white;
+  border:1px solid #41454a;
+  border-radius:14px;
+  padding:22px 10px;
+  min-height:125px;
+  font-size:19px;
+  line-height:1.8;
 }
 
 .dashboard-button:hover {
-  border-color: var(--orange);
-  background: #303338;
+  border-color:var(--orange);
+  background:#303338;
 }
 
 .dashboard-button small {
-  display: block;
-  color: #aeb3b8;
-  font-size: 12px;
-  line-height: 1.4;
+  display:block;
+  color:#aeb3b8;
+  font-size:12px;
+  line-height:1.4;
+}
+
+.job {
+  border-top:1px solid var(--line);
+  padding:14px 0;
+}
+
+.job:first-child { border-top:0; }
+
+.job h3 { margin:0 0 5px; }
+
+.tag {
+  display:inline-block;
+  border:1px solid #555;
+  border-radius:30px;
+  padding:3px 9px;
+  color:#ffb078;
+  font-size:12px;
+  margin:4px 4px 4px 0;
+}
+
+.small {
+  font-size:12px;
+  color:var(--muted);
+}
+
+footer {
+  color:#858b91;
+  text-align:center;
+  font-size:12px;
+  padding:24px;
 }
 
 @media(max-width:520px) {
-  .dashboard-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  .row { grid-template-columns:1fr; }
+  h1 { font-size:28px; }
 }
-
-.small{font-size:12px;color:var(--muted)}footer{color:#858b91;text-align:center;font-size:12px;padding:24px}
-@media(max-width:520px){.row{grid-template-columns:1fr}h1{font-size:28px}}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -76,256 +224,539 @@ textarea{min-height:90px;resize:vertical}label{font-size:13px;color:#d7dadd;font
 </header>
 
 <main>
+
 <section class="hero">
-<div class="eyebrow">Built for the people who keep cars moving</div>
-<h1>Your automotive marketplace starts here.</h1>
-<p>Find skilled mechanics, post repair jobs and build your automotive business. This is an early-access connected test version.</p>
+  <div class="eyebrow">Built for the people who keep cars moving</div>
+  <h1>Your automotive marketplace starts here.</h1>
+  <p>Find skilled mechanics, post repair jobs and build your automotive business. This is an early-access connected test version.</p>
 </section>
 
 <section id="auth" class="card">
-<h2>Join MotorTrader</h2>
-<div class="tabs">
-<button id="showSignup">Create account</button>
-<button id="showLogin" class="secondary">Log in</button>
-</div>
-<div id="signupPanel">
-<label>Your name or business name</label><input id="name" autocomplete="name" placeholder="e.g. Alex Smith">
-<label>Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com">
-<label>Password</label><input id="password" type="password" autocomplete="new-password" placeholder="At least 8 characters">
-<label>Account type</label>
-<select id="role"><option value="customer">Customer</option><option value="mechanic">Mechanic</option><option value="garage">Garage</option></select>
-<button id="signup">Create my account</button>
-</div>
-<div id="loginPanel" class="hidden">
-<label>Email address</label><input id="loginEmail" type="email" autocomplete="email">
-<label>Password</label><input id="loginPassword" type="password" autocomplete="current-password">
-<button id="login">Log in</button>
-</div>
-<div id="authStatus" class="status" aria-live="polite">Create an account to start testing.</div>
+  <h2>Join MotorTrader</h2>
+
+  <div class="tabs">
+    <button id="showSignup">Create account</button>
+    <button id="showLogin" class="secondary">Log in</button>
+  </div>
+
+  <div id="signupPanel">
+    <label>Your name or business name</label>
+    <input id="name" autocomplete="name" placeholder="e.g. Alex Smith">
+
+    <label>Email address</label>
+    <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+
+    <label>Password</label>
+    <input id="password" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+
+    <label>Account type</label>
+    <select id="role">
+      <option value="customer">Customer</option>
+      <option value="mechanic">Mechanic</option>
+      <option value="garage">Garage</option>
+    </select>
+
+    <button id="signup">Create my account</button>
+  </div>
+
+  <div id="loginPanel" class="hidden">
+    <label>Email address</label>
+    <input id="loginEmail" type="email" autocomplete="email">
+
+    <label>Password</label>
+    <input id="loginPassword" type="password" autocomplete="current-password">
+
+    <button id="login">Log in</button>
+  </div>
+
+  <div id="authStatus" class="status" aria-live="polite">Create an account to start testing.</div>
 </section>
 
 <section id="app" class="hidden">
-<div class="card">
-<h2 id="welcome">Welcome</h2><p id="accountInfo"></p>
-</div>
-<section id="mechanicSetup" class="card hidden">
-  
-<section id="homeDashboard" class="card">
-  <h2>What would you like to do?</h2>
-  <p>Everything automotive, all in one place.</p>
 
-  <div class="dashboard-grid">
-    <button class="dashboard-button" data-page="postJob">
-      🔧<br>Fix My Car
-      <small>Find help with repairs</small>
-    </button>
-
-    <button class="dashboard-button" data-page="buyCar">
-      🚘<br>Buy a Car
-      <small>Browse vehicles for sale</small>
-    </button>
-
-    <button class="dashboard-button" data-page="sellCar">
-      💷<br>Sell My Car
-      <small>Advertise your vehicle</small>
-    </button>
-
-    <button class="dashboard-button" data-page="tradeCar">
-      🔄<br>Trade My Car
-      <small>Explore vehicle exchanges</small>
-    </button>
-
-    <button class="dashboard-button" data-page="findMechanic">
-      🛠️<br>Find a Mechanic
-      <small>Find local professionals</small>
-    </button>
-
-    <button class="dashboard-button" data-page="accountPage">
-      👤<br>My Account
-      <small>Manage your profile</small>
-    </button>
+  <div class="card">
+    <h2 id="welcome">Welcome</h2>
+    <p id="accountInfo"></p>
   </div>
+
+  <!-- MAIN DASHBOARD -->
+
+  <section id="homeDashboard" class="card">
+    <h2>What would you like to do?</h2>
+    <p>Everything automotive, all in one place.</p>
+
+    <div class="dashboard-grid">
+
+      <button class="dashboard-button" data-page="postJob">
+        🔧<br>Fix My Car
+        <small>Find help with repairs</small>
+      </button>
+
+      <button class="dashboard-button" data-page="buyCar">
+        🚘<br>Buy a Car
+        <small>Browse vehicles for sale</small>
+      </button>
+
+      <button class="dashboard-button" data-page="sellCar">
+        💷<br>Sell My Car
+        <small>Advertise your vehicle</small>
+      </button>
+
+      <button class="dashboard-button" data-page="tradeCar">
+        🔄<br>Trade My Car
+        <small>Explore vehicle exchanges</small>
+      </button>
+
+      <button class="dashboard-button" data-page="findMechanic">
+        🛠️<br>Find a Mechanic
+        <small>Find local professionals</small>
+      </button>
+
+      <button class="dashboard-button" data-page="accountPage">
+        👤<br>My Account
+        <small>Manage your profile</small>
+      </button>
+
+    </div>
+  </section>
+
+  <!-- BUY PAGE -->
+
+  <section id="buyCar" class="card hidden">
+    <h2>Buy a Car</h2>
+    <p>Browse vehicles listed on MotorTrader. Vehicle listings are coming soon!</p>
+  </section>
+
+  <!-- SELL PAGE -->
+
+  <section id="sellCar" class="card hidden">
+    <h2>Sell My Car</h2>
+    <p>Vehicle advertising is coming soon!</p>
+  </section>
+
+  <!-- TRADE PAGE -->
+
+  <section id="tradeCar" class="card hidden">
+    <h2>Trade My Car</h2>
+    <p>Vehicle exchanges are coming soon!</p>
+  </section>
+
+  <!-- FIND MECHANIC PAGE -->
+
+  <section id="findMechanic" class="card hidden">
+    <h2 id="mechanicPageTitle">Find a Mechanic</h2>
+    <p id="mechanicPageDescription">Mechanic listings are coming soon!</p>
+
+    <div id="jobsPanel" class="hidden">
+      <h3>Open job requests</h3>
+      <button id="refreshJobs" class="secondary">Refresh jobs</button>
+      <div id="jobs"><p>Loading jobs...</p></div>
+    </div>
+  </section>
+
+  <!-- FIX MY CAR PAGE -->
+
+  <section id="postJob" class="card hidden">
+    <h2>Fix My Car</h2>
+    <p>Tell mechanics what work your vehicle needs.</p>
+
+    <label>Vehicle</label>
+    <input id="vehicle" placeholder="e.g. 2015 Volkswagen Golf GTI">
+
+    <label>Type of work</label>
+    <select id="workType">
+      <option>Servicing</option>
+      <option>Repairs</option>
+      <option>Diagnostics / electrical</option>
+      <option>Brakes / suspension</option>
+      <option>Turbo / performance upgrades</option>
+      <option>Engine swap / rebuild</option>
+      <option>ECU tuning / remapping</option>
+      <option>Exhaust / intake</option>
+      <option>Bodywork / fabrication</option>
+      <option>Restoration</option>
+      <option>Other</option>
+    </select>
+
+    <label>Description</label>
+    <textarea id="description" placeholder="Describe the work required"></textarea>
+
+    <div class="row">
+      <div>
+        <label>Postcode</label>
+        <input id="jobPostcode" placeholder="e.g. BS1 4DJ">
+      </div>
+
+      <div>
+        <label>Budget (£, optional)</label>
+        <input id="budget" type="number" min="0" step="0.01" placeholder="Optional">
+      </div>
+    </div>
+
+    <label>Parts preference</label>
+    <select id="parts">
+      <option value="Discuss with mechanic">Discuss with mechanic</option>
+      <option value="I will supply parts">I will supply parts</option>
+      <option value="Mechanic to supply parts">Mechanic to supply parts</option>
+    </select>
+
+    <button id="submitJob">Publish job request</button>
+    <div id="jobStatus" class="status"></div>
+  </section>
+
+  <!-- ACCOUNT PAGE -->
+
+  <section id="accountPage" class="card hidden">
+    <h2>My Account</h2>
+    <p id="accountDetails"></p>
+
+    <section id="mechanicSetup" class="hidden">
+      <h3>Set up your mechanic profile</h3>
+
+      <label>Business / trading name</label>
+      <input id="businessName" placeholder="Your garage or trading name">
+
+      <label>Postcode</label>
+      <input id="mechanicPostcode" placeholder="e.g. BS1 4DJ">
+
+      <label>Work radius (miles)</label>
+      <input id="radius" type="number" min="1" max="200" value="10">
+
+      <label>Services (comma separated)</label>
+      <textarea id="services" placeholder="Servicing, diagnostics, brakes, engine rebuilds, remapping"></textarea>
+
+      <label>About your business</label>
+      <textarea id="bio" placeholder="Tell customers about your experience and services"></textarea>
+
+      <button id="saveMechanic">Save mechanic profile</button>
+      <div id="mechanicStatus" class="status"></div>
+    </section>
+  </section>
+
 </section>
 
-<section id="buyCar" class="card hidden">
-  <h2>Buy a Car</h2>
-  <p>Browse vehicles listed on MotorTrader. Coming soon!</p>
-</section>
-
-<section id="sellCar" class="card hidden">
-  <h2>Sell My Car</h2>
-  <p>Vehicle advertising is coming soon!</p>
-</section>
-
-<section id="tradeCar" class="card hidden">
-  <h2>Trade My Car</h2>
-  <p>Vehicle exchanges are coming soon!</p>
-</section>
-
-<section id="findMechanic" class="card hidden">
-  <h2>Find a Mechanic</h2>
-  <p>Explore available repair requests and mechanic services.</p>
-</section>
-
-<section id="accountPage" class="card hidden">
-  <h2>My Account</h2>
-  <p id="accountDetails"></p>
-</section>
-
-<h2>Set up your mechanic profile</h2>
-<label>Business / trading name</label><input id="businessName" placeholder="Your garage or trading name">
-<label>Postcode</label><input id="mechanicPostcode" placeholder="e.g. BS1 4DJ">
-<label>Work radius (miles)</label><input id="radius" type="number" min="1" max="200" value="10">
-<label>Services (comma separated)</label><textarea id="services" placeholder="Servicing, diagnostics, brakes, engine rebuilds, remapping"></textarea>
-<label>About your business</label><textarea id="bio" placeholder="Tell customers about your experience and services"></textarea>
-<button id="saveMechanic">Save mechanic profile</button>
-<div id="mechanicStatus" class="status"></div>
-</section>
-
-<section id="postJob" class="card hidden">
-<h2>Post a job</h2>
-<label>Vehicle</label><input id="vehicle" placeholder="e.g. 2015 Volkswagen Golf GTI">
-<label>Type of work</label>
-<select id="workType">
-<option>Servicing</option><option>Repairs</option><option>Diagnostics / electrical</option><option>Brakes / suspension</option><option>Turbo / performance upgrades</option><option>Engine swap / rebuild</option><option>ECU tuning / remapping</option><option>Exhaust / intake</option><option>Bodywork / fabrication</option><option>Restoration</option><option>Other</option>
-</select>
-<label>Description</label><textarea id="description" placeholder="Describe the work required"></textarea>
-<div class="row">
-<div><label>Postcode</label><input id="jobPostcode" placeholder="e.g. BS1 4DJ"></div>
-<div><label>Budget (£, optional)</label><input id="budget" type="number" min="0" step="0.01" placeholder="Optional"></div>
-</div>
-<label>Parts preference</label>
-<select id="parts"><option value="Discuss with mechanic">Discuss with mechanic</option><option value="I will supply parts">I will supply parts</option><option value="Mechanic to supply parts">Mechanic to supply parts</option></select>
-<button id="submitJob">Publish job request</button>
-<div id="jobStatus" class="status"></div>
-</section>
-
-<section class="card">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2>Open job requests</h2><button id="refreshJobs" class="secondary">Refresh</button></div>
-<div id="jobs"><p>Sign in to view available jobs.</p></div>
-</section>
-</section>
 <footer>MotorTrader early-access test • Not yet a public launch</footer>
+
 </main>
+
 <script>
 const SUPABASE_URL = "https://lthranibozkxgovzhhym.supabase.co";
+
+/* Replace the placeholder below with your existing publishable key */
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_37fx9EGQBBGFtnpS3KGsmw_wXU_p99y";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
 let currentProfile = null;
 
 const $ = id => document.getElementById(id);
-function message(id, text){ $(id).textContent = text; }
-function authMode(mode){
+
+function message(id, text) {
+  $(id).textContent = text;
+}
+
+function authMode(mode) {
   $('signupPanel').classList.toggle('hidden', mode !== 'signup');
   $('loginPanel').classList.toggle('hidden', mode !== 'login');
   $('showSignup').classList.toggle('secondary', mode !== 'signup');
   $('showLogin').classList.toggle('secondary', mode !== 'login');
 }
-$('showSignup').onclick=()=>authMode('signup');
-$('showLogin').onclick=()=>authMode('login');
 
-async function loadSession(){
-  const {data:{session}} = await db.auth.getSession();
-  if(session) await showApp(session.user);
-  else { $('auth').classList.remove('hidden'); $('app').classList.add('hidden'); $('signout').classList.add('hidden'); }
+$('showSignup').onclick = () => authMode('signup');
+$('showLogin').onclick = () => authMode('login');
+
+const pageIds = [
+  'homeDashboard',
+  'buyCar',
+  'sellCar',
+  'tradeCar',
+  'findMechanic',
+  'postJob',
+  'accountPage'
+];
+
+function showPage(page) {
+  pageIds.forEach(id => $(id).classList.add('hidden'));
+
+  if (page === 'postJob' && currentProfile.account_type !== 'customer') {
+    return;
+  }
+
+  $(page).classList.remove('hidden');
+
+  if (page === 'accountPage') {
+    $('accountDetails').textContent =
+      'Account type: ' + currentProfile.account_type;
+  }
+
+  if (page === 'findMechanic') {
+    const isProfessional =
+      ['mechanic', 'garage'].includes(currentProfile.account_type);
+
+    $('mechanicPageTitle').textContent = isProfessional
+      ? 'Available job requests'
+      : 'Find a Mechanic';
+
+    $('mechanicPageDescription').textContent = isProfessional
+      ? 'Browse customer repair requests.'
+      : 'Mechanic listings are coming soon!';
+
+    $('jobsPanel').classList.toggle('hidden', !isProfessional);
+
+    if (isProfessional) refreshJobs();
+  }
 }
-async function showApp(user){
-  const {data:profile,error} = await db.from('profiles').select('*').eq('id',user.id).single();
-  if(error){message('authStatus','Signed in, but profile could not be loaded: '+error.message);return;}
-  currentProfile=profile;
-  
-$('homeDashboard').classList.remove('hidden');
-$('buyCar').classList.add('hidden');
-$('sellCar').classList.add('hidden');
-$('tradeCar').classList.add('hidden');
-$('findMechanic').classList.add('hidden');
-$('accountPage').classList.add('hidden');
 
-  $('auth').classList.add('hidden'); $('app').classList.remove('hidden'); $('signout').classList.remove('hidden');
+async function loadSession() {
+  const { data: { session } } = await db.auth.getSession();
+
+  if (session) {
+    await showApp(session.user);
+  } else {
+    $('auth').classList.remove('hidden');
+    $('app').classList.add('hidden');
+    $('signout').classList.add('hidden');
+    $('homeButton').classList.add('hidden');
+  }
+}
+
+async function showApp(user) {
+  const { data: profile, error } = await db
+    .from('profiles')
+    .select('*')
+    .eq('id', user.id)
+    .single();
+
+  if (error) {
+    message('authStatus',
+      'Signed in, but profile could not be loaded: ' + error.message);
+    return;
+  }
+
+  currentProfile = profile;
+
+  $('auth').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('signout').classList.remove('hidden');
   $('homeButton').classList.remove('hidden');
-  $('welcome').textContent='Welcome, '+(profile.display_name || 'MotorTrader member');
-  $('accountInfo').textContent='Account type: '+profile.account_type;
-  $('postJob').classList.toggle('hidden', profile.account_type !== 'customer');
-  $('postJob').classList.add('hidden');
-$('jobs').parentElement.parentElement.classList.add('hidden');
-$('mechanicSetup').classList.add('hidden');
-  $('mechanicSetup').classList.toggle('hidden', !['mechanic','garage'].includes(profile.account_type));
-  await refreshJobs();
+
+  $('welcome').textContent =
+    'Welcome, ' + (profile.display_name || 'MotorTrader member');
+
+  $('accountInfo').textContent =
+    'Account type: ' + profile.account_type;
+
+  $('mechanicSetup').classList.toggle(
+    'hidden',
+    !['mechanic', 'garage'].includes(profile.account_type)
+  );
+
+  showPage('homeDashboard');
 }
-$('signup').onclick=async()=>{
-  const email=$('email').value.trim(), password=$('password').value, name=$('name').value.trim(), role=$('role').value;
-  if(!name||!email||password.length<8){message('authStatus','Enter your name, a valid email and a password of at least 8 characters.');return;}
-  $('signup').disabled=true;
-  const {data,error}=await db.auth.signUp({email,password,options:{data:{display_name:name,account_type:role}}});
-  $('signup').disabled=false;
-  if(error){message('authStatus',error.message);return;}
-  if(data.session) await showApp(data.user);
-  else message('authStatus','Account created. Check your email for a confirmation link, then return here and log in.');
+
+$('signup').onclick = async () => {
+  const email = $('email').value.trim();
+  const password = $('password').value;
+  const name = $('name').value.trim();
+  const role = $('role').value;
+
+  if (!name || !email || password.length < 8) {
+    message('authStatus',
+      'Enter your name, a valid email and a password of at least 8 characters.');
+    return;
+  }
+
+  $('signup').disabled = true;
+
+  const { data, error } = await db.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        display_name: name,
+        account_type: role
+      }
+    }
+  });
+
+  $('signup').disabled = false;
+
+  if (error) {
+    message('authStatus', error.message);
+    return;
+  }
+
+  if (data.session) {
+    await showApp(data.user);
+  } else {
+    message('authStatus',
+      'Account created. Check your email for a confirmation link, then return here and log in.');
+  }
 };
-$('login').onclick=async()=>{
-  const {data,error}=await db.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});
-  if(error){message('authStatus',error.message);return;}
+
+$('login').onclick = async () => {
+  const { data, error } = await db.auth.signInWithPassword({
+    email: $('loginEmail').value.trim(),
+    password: $('loginPassword').value
+  });
+
+  if (error) {
+    message('authStatus', error.message);
+    return;
+  }
+
   await showApp(data.user);
 };
-$('signout').onclick=async()=>{await db.auth.signOut();currentProfile=null;await loadSession();};
-$('saveMechanic').onclick=async()=>{
-  if(!currentProfile)return;
-  const payload={id:currentProfile.id,business_name:$('businessName').value.trim(),postcode:$('mechanicPostcode').value.trim(),work_radius:Number($('radius').value)||10,services:$('services').value.split(',').map(x=>x.trim()).filter(Boolean),description:$('bio').value.trim()};
-  const {error}=await db.from('mechanic_profiles').upsert(payload);
-  message('mechanicStatus',error?'Could not save: '+error.message:'Mechanic profile saved.');
+
+$('signout').onclick = async () => {
+  await db.auth.signOut();
+  currentProfile = null;
+  await loadSession();
 };
-$('submitJob').onclick=async()=>{
-  if(!currentProfile)return;
-  const vehicle=$('vehicle').value.trim(),description=$('description').value.trim(),postcode=$('jobPostcode').value.trim();
-  if(!vehicle||!description||!postcode){message('jobStatus','Please enter the vehicle, description and postcode.');return;}
-  const budget=$('budget').value;
-  const payload={customer_id:currentProfile.id,vehicle,work_type:$('workType').value,description,postcode,budget:budget?Number(budget):null,parts_preference:$('parts').value};
-  const {error}=await db.from('jobs').insert(payload);
-  if(error){message('jobStatus','Could not publish: '+error.message);return;}
-  message('jobStatus','Your job request has been published.');
-  $('vehicle').value='';$('description').value='';$('jobPostcode').value='';$('budget').value='';
-  await refreshJobs();
-};
-async function refreshJobs(){
-  if(!currentProfile){return;}
-  const {data,error}=await db.from('jobs').select('id,vehicle,work_type,description,postcode,budget,parts_preference,created_at,status').eq('status','open').order('created_at',{ascending:false}).limit(30);
-  if(error){$('jobs').textContent='Could not load jobs: '+error.message;return;}
-  if(!data.length){$('jobs').innerHTML='<p>No open jobs yet. Customer job requests will appear here.</p>';return;}
-  $('jobs').innerHTML=data.map(j=>`<article class="job"><h3>${escapeHtml(j.vehicle)}</h3><span class="tag">${escapeHtml(j.work_type)}</span><span class="tag">${escapeHtml(j.postcode||'Location not set')}</span><p>${escapeHtml(j.description||'')}</p><div class="small">${j.budget!==null?'Budget: £'+Number(j.budget).toFixed(2)+' • ':''}${escapeHtml(j.parts_preference||'')}</div></article>`).join('');
-}
-function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-$('refreshJobs').onclick=refreshJobs;
 
 $('homeButton').onclick = () => {
-  ['postJob','buyCar','sellCar','tradeCar',
-   'findMechanic','accountPage','mechanicSetup'].forEach(id => {
-    $(id).classList.add('hidden');
-  });
-  $('homeDashboard').classList.remove('hidden');
+  showPage('homeDashboard');
 };
-
 
 document.querySelectorAll('.dashboard-button').forEach(button => {
   button.onclick = () => {
-    const page = button.dataset.page;
-
-    ['homeDashboard','postJob','buyCar','sellCar',
-     'tradeCar','findMechanic','accountPage',
-     'mechanicSetup'].forEach(id => {
-      $(id).classList.add('hidden');
-    });
-
-    $(page).classList.remove('hidden');
-
-    if(page === 'accountPage') {
-      $('accountDetails').textContent =
-        'Account type: ' + currentProfile.account_type;
-    }
+    showPage(button.dataset.page);
   };
 });
 
-db.auth.onAuthStateChange((_event,session)=>{if(session) setTimeout(()=>showApp(session.user),0);});
+$('saveMechanic').onclick = async () => {
+  if (!currentProfile) return;
+
+  const payload = {
+    id: currentProfile.id,
+    business_name: $('businessName').value.trim(),
+    postcode: $('mechanicPostcode').value.trim(),
+    work_radius: Number($('radius').value) || 10,
+    services: $('services').value
+      .split(',')
+      .map(x => x.trim())
+      .filter(Boolean),
+    description: $('bio').value.trim()
+  };
+
+  const { error } = await db
+    .from('mechanic_profiles')
+    .upsert(payload);
+
+  message(
+    'mechanicStatus',
+    error
+      ? 'Could not save: ' + error.message
+      : 'Mechanic profile saved.'
+  );
+};
+
+$('submitJob').onclick = async () => {
+  if (!currentProfile) return;
+
+  const vehicle = $('vehicle').value.trim();
+  const description = $('description').value.trim();
+  const postcode = $('jobPostcode').value.trim();
+
+  if (!vehicle || !description || !postcode) {
+    message('jobStatus',
+      'Please enter the vehicle, description and postcode.');
+    return;
+  }
+
+  const budget = $('budget').value;
+
+  const payload = {
+    customer_id: currentProfile.id,
+    vehicle,
+    work_type: $('workType').value,
+    description,
+    postcode,
+    budget: budget ? Number(budget) : null,
+    parts_preference: $('parts').value
+  };
+
+  const { error } = await db.from('jobs').insert(payload);
+
+  if (error) {
+    message('jobStatus', 'Could not publish: ' + error.message);
+    return;
+  }
+
+  message('jobStatus', 'Your job request has been published.');
+
+  $('vehicle').value = '';
+  $('description').value = '';
+  $('jobPostcode').value = '';
+  $('budget').value = '';
+};
+
+async function refreshJobs() {
+  if (!currentProfile) return;
+
+  const { data, error } = await db
+    .from('jobs')
+    .select('id,vehicle,work_type,description,postcode,budget,parts_preference,created_at,status')
+    .eq('status', 'open')
+    .order('created_at', { ascending: false })
+    .limit(30);
+
+  if (error) {
+    $('jobs').textContent = 'Could not load jobs: ' + error.message;
+    return;
+  }
+
+  if (!data.length) {
+    $('jobs').innerHTML =
+      '<p>No open jobs yet. Customer job requests will appear here.</p>';
+    return;
+  }
+
+  $('jobs').innerHTML = data.map(j => `
+    <article class="job">
+      <h3>${escapeHtml(j.vehicle)}</h3>
+      <span class="tag">${escapeHtml(j.work_type)}</span>
+      <span class="tag">${escapeHtml(j.postcode || 'Location not set')}</span>
+      <p>${escapeHtml(j.description || '')}</p>
+      <div class="small">
+        ${j.budget !== null
+          ? 'Budget: £' + Number(j.budget).toFixed(2) + ' • '
+          : ''}
+        ${escapeHtml(j.parts_preference || '')}
+      </div>
+    </article>
+  `).join('');
+}
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
+}
+
+$('refreshJobs').onclick = refreshJobs;
+
+db.auth.onAuthStateChange((_event, session) => {
+  if (session) {
+    setTimeout(() => showApp(session.user), 0);
+  } else {
+    currentProfile = null;
+    $('app').classList.add('hidden');
+    $('auth').classList.remove('hidden');
+    $('signout').classList.add('hidden');
+    $('homeButton').classList.add('hidden');
+  }
+});
+
 loadSession();
 </script>
+
 </body>
 </html>
