@@ -750,7 +750,7 @@ async function refreshMyRepairs() {
         <span class="tag">${escapeHtml(job.work_type)}</span>
         <span class="tag">${escapeHtml(job.postcode || 'Location not set')}</span>
         <p>${escapeHtml(job.description || '')}</p>
-        <div class="small">${accepted ? 'Offer accepted' : 'Waiting for a booking'}${job.budget !== null ? ' • Your budget: £' + Number(job.budget).toFixed(2) : ''}</div>
+        <div class="small">${job.status === 'booked' ? 'BOOKED • Your mechanic has been chosen' : accepted ? 'Offer accepted' : 'Waiting for a booking'}${job.budget !== null ? ' • Your budget: £' + Number(job.budget).toFixed(2) : ''}</div>
         <h4>${jobOffers.length} ${jobOffers.length === 1 ? 'offer' : 'offers'}</h4>
         ${offersHtml}
       </article>`;
@@ -770,7 +770,7 @@ $('myRepairsList').addEventListener('click', async event => {
   $('myRepairsStatus').textContent = 'Accepting offer...';
   const { error } = await db
     .from('jobs')
-    .update({ accepted_offer_id: String(offerId) })
+    .update({ accepted_offer_id: String(offerId), status: 'booked' })
     .eq('id', jobId)
     .eq('customer_id', currentProfile.id)
     .is('accepted_offer_id', null);
