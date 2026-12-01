@@ -250,7 +250,7 @@ footer { color:#858b91; text-align:center; font-size:12px; padding:24px; }
       <p>Enable Mechanic mode on this same account. You won't need another email address.</p>
       <button id="enableMechanic">Enable Mechanic Mode</button>
     </div>
-<p id="mechanicError" style="color:#ff6b35;font-size:14px;"></p>
+    <p id="mechanicError" class="status" aria-live="polite"></p>
     <section id="mechanicSetup" class="hidden">
       <h3>Set up your mechanic profile</h3>
       <label>Business / trading name (optional)</label>
@@ -398,7 +398,6 @@ async function showApp(user) {
 
   currentProfile = profile;
 
-  // Support older profiles if a role field is unexpectedly null.
   if (currentProfile.customer_enabled === null ||
       currentProfile.customer_enabled === undefined) {
     currentProfile.customer_enabled = true;
@@ -484,31 +483,43 @@ document.querySelectorAll('.dashboard-button').forEach(button => {
   button.onclick = () => showPage(button.dataset.page);
 });
 
+/* Mechanic Mode activation with visible error reporting */
 $('enableMechanic').onclick = async () => {
-  if (!currentProfile) return;
-  $('enableMechanic').disabled = true;
-  message('mechanicStatus', 'Enabling Mechanic mode...');
+  const errorBox = $('mechanicError');
+  errorBox.textContent = 'Trying to enable Mechanic Mode...';
 
-  const { data, error } = await db
-    .from('profiles')
-    .update({ mechanic_enabled: true })
-    .eq('id', currentProfile.id)
-    .select('*')
-    .single();
-
-  $('enableMechanic').disabled = false;
-
-  if (error) {
-    message('mechanicStatus', 'Could not enable Mechanic mode: ' + error.message);
+  if (!currentProfile) {
+    errorBox.textContent = 'Your profile has not loaded. Please log out and back in.';
     return;
   }
 
-  currentProfile = data;
-  $('mechanicSetup').classList.remove('hidden');
-  $('enableMechanicPanel').classList.add('hidden');
-  message('mechanicStatus', 'Mechanic mode enabled on your existing account!');
-  setMode('mechanic');
-  showPage('accountPage');
+  $('enableMechanic').disabled = true;
+
+  try {
+    const { error } = await db
+      .from('profiles')
+      .update({ mechanic_enabled: true })
+      .eq('id', currentProfile.id);
+
+    $('enableMechanic').disabled = false;
+
+    if (error) {
+      errorBox.textContent = 'Error: ' + error.message;
+      return;
+    }
+
+    currentProfile.mechanic_enabled = true;
+    errorBox.textContent = 'Mechanic Mode enabled successfully!';
+
+    $('mechanicSetup').classList.remove('hidden');
+    $('enableMechanicPanel').classList.add('hidden');
+
+    setMode('mechanic');
+    showPage('accountPage');
+  } catch (err) {
+    $('enableMechanic').disabled = false;
+    errorBox.textContent = 'Unexpected error: ' + (err.message || String(err));
+  }
 };
 
 $('saveMechanic').onclick = async () => {
