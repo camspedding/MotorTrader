@@ -155,6 +155,7 @@ footer { color:#858b91; text-align:center; font-size:12px; padding:24px; }
     <p id="dashboardDescription">What would you like to do?</p>
     <div class="dashboard-grid" id="customerDashboard">
       <button class="dashboard-button" data-page="postJob">🔧<br>Fix My Car<small>Repairs and servicing</small></button>
+      <button class="dashboard-button" data-page="myRepairs">📋<br>My Repairs<small>View quotes and bookings</small></button>
       <button class="dashboard-button" data-page="upgradeCar">🚀<br>Upgrade My Car<small>Performance and styling</small></button>
       <button class="dashboard-button" data-page="buyCar">🚘<br>Buy a Car<small>Browse vehicles for sale</small></button>
       <button class="dashboard-button" data-page="sellCar">💷<br>Sell My Car<small>Advertise your vehicle</small></button>
@@ -203,6 +204,14 @@ footer { color:#858b91; text-align:center; font-size:12px; padding:24px; }
       <button id="cancelOffer" class="secondary">Cancel</button>
       <div id="offerStatus" class="status"></div>
     </div>
+  </section>
+
+  <section id="myRepairs" class="card hidden">
+    <h2>My Repairs & Offers</h2>
+    <p>View your repair requests, compare mechanics' quotes and accept the offer you want.</p>
+    <button id="refreshMyRepairs" class="secondary">Refresh my repairs</button>
+    <div id="myRepairsList"><p>Your repair requests will appear here.</p></div>
+    <div id="myRepairsStatus" class="status" aria-live="polite"></div>
   </section>
 
   <section id="postJob" class="card hidden">
@@ -298,7 +307,7 @@ $('showLogin').onclick = () => authMode('login');
 
 const pageIds = [
   'homeDashboard','buyCar','sellCar','tradeCar','upgradeCar',
-  'findMechanic','postJob','accountPage'
+  'findMechanic','postJob','myRepairs','accountPage'
 ];
 
 function setMode(mode) {
@@ -340,6 +349,7 @@ function showPage(page) {
   pageIds.forEach(id => $(id).classList.add('hidden'));
 
   if (page === 'postJob' && currentMode !== 'customer') return;
+  if (page === 'myRepairs' && currentMode !== 'customer') return;
   if (page === 'upgradeCar' && currentMode !== 'customer') return;
   if (page === 'findMechanic' && currentMode !== 'mechanic') return;
 
@@ -354,6 +364,7 @@ function showPage(page) {
   }
 
   if (page === 'findMechanic') refreshJobs();
+  if (page === 'myRepairs') refreshMyRepairs();
 }
 
 async function loadMechanicProfile() {
@@ -483,7 +494,7 @@ document.querySelectorAll('.dashboard-button').forEach(button => {
   button.onclick = () => showPage(button.dataset.page);
 });
 
-/* Mechanic Mode activation with visible error reporting */
+/* Updated: show any Supabase error directly under the Enable Mechanic button. */
 $('enableMechanic').onclick = async () => {
   const errorBox = $('mechanicError');
   errorBox.textContent = 'Trying to enable Mechanic Mode...';
@@ -581,6 +592,7 @@ async function refreshJobs() {
     .from('jobs')
     .select('id,vehicle,work_type,description,postcode,budget,parts_preference,created_at,status')
     .eq('status', 'open')
+    .is('accepted_offer_id', null)
     .order('created_at', { ascending: false })
     .limit(30);
 
@@ -674,6 +686,103 @@ function escapeHtml(s) {
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
   }[c]));
 }
+
+async function refreshMyRepairs() {
+  if (!currentProfile || currentMode !== 'customer') return;
+  $('myRepairsList').innerHTML = '<p>Loading your repair requests...</p>';
+  $('myRepairsStatus').textContent = '';
+
+  const { data: jobs, error } = await db
+    .from('jobs')
+    .select('id,vehicle,work_type,description,postcode,budget,status,accepted_offer_id,created_at')
+    .eq('customer_id', currentProfile.id)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    $('myRepairsList').textContent = 'Could not load your repairs: ' + error.message;
+    return;
+  }
+  if (!jobs || !jobs.length) {
+    $('myRepairsList').innerHTML = '<p>You have not posted any repair requests yet.</p>';
+    return;
+  }
+
+  const jobIds = jobs.map(job => job.id);
+  const { data: offers, error: offersError } = await db
+    .from('job_offers')
+    .select('id,job_id,mechanic_id,quote_amount,message,proposed_dates,created_at')
+    .in('job_id', jobIds)
+    .order('created_at', { ascending: true });
+
+  if (offersError) {
+    $('myRepairsList').textContent = 'Your jobs loaded, but offers could not be loaded: ' + offersError.message;
+    return;
+  }
+
+  const offersByJob = {};
+  (offers || []).forEach(offer => {
+    if (!offersByJob[offer.job_id]) offersByJob[offer.job_id] = [];
+    offersByJob[offer.job_id].push(offer);
+  });
+
+  $('myRepairsList').innerHTML = jobs.map(job => {
+    const jobOffers = offersByJob[job.id] || [];
+    const accepted = job.accepted_offer_id;
+    const offersHtml = jobOffers.length ? jobOffers.map(offer => {
+      const isAccepted = accepted && String(accepted) === String(offer.id);
+      return `
+        <div class="job">
+          <h4>Mechanic quote: £${Number(offer.quote_amount).toFixed(2)}</h4>
+          <div class="small">Mechanic account: ${escapeHtml(offer.mechanic_id)}</div>
+          <p>${escapeHtml(offer.message || 'No message provided.')}</p>
+          <p><strong>Availability:</strong> ${escapeHtml(offer.proposed_dates || 'Not specified')}</p>
+          ${isAccepted
+            ? '<span class="tag">Accepted</span>'
+            : accepted
+              ? '<span class="small">Another offer was accepted.</span>'
+              : `<button class="accept-offer" data-job-id="${escapeHtml(job.id)}" data-offer-id="${escapeHtml(offer.id)}">Accept this offer</button>`}
+        </div>`;
+    }).join('') : '<p>No offers yet. Mechanics will appear here when they quote.</p>';
+
+    return `
+      <article class="card">
+        <h3>${escapeHtml(job.vehicle)}</h3>
+        <span class="tag">${escapeHtml(job.work_type)}</span>
+        <span class="tag">${escapeHtml(job.postcode || 'Location not set')}</span>
+        <p>${escapeHtml(job.description || '')}</p>
+        <div class="small">${accepted ? 'Offer accepted' : 'Waiting for a booking'}${job.budget !== null ? ' • Your budget: £' + Number(job.budget).toFixed(2) : ''}</div>
+        <h4>${jobOffers.length} ${jobOffers.length === 1 ? 'offer' : 'offers'}</h4>
+        ${offersHtml}
+      </article>`;
+  }).join('');
+}
+
+$('refreshMyRepairs').onclick = refreshMyRepairs;
+
+$('myRepairsList').addEventListener('click', async event => {
+  const button = event.target.closest('.accept-offer');
+  if (!button || !currentProfile) return;
+  const jobId = button.dataset.jobId;
+  const offerId = button.dataset.offerId;
+  if (!confirm('Accept this mechanic\'s offer?')) return;
+
+  button.disabled = true;
+  $('myRepairsStatus').textContent = 'Accepting offer...';
+  const { error } = await db
+    .from('jobs')
+    .update({ accepted_offer_id: String(offerId) })
+    .eq('id', jobId)
+    .eq('customer_id', currentProfile.id)
+    .is('accepted_offer_id', null);
+
+  if (error) {
+    button.disabled = false;
+    $('myRepairsStatus').textContent = 'Could not accept offer: ' + error.message;
+    return;
+  }
+  $('myRepairsStatus').textContent = 'Offer accepted! Your chosen mechanic has been selected.';
+  await refreshMyRepairs();
+});
 
 $('refreshJobs').onclick = refreshJobs;
 
