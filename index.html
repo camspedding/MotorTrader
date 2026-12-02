@@ -930,6 +930,169 @@ footer { color: #708399; border-top: 1px solid rgba(60,91,124,.2); margin-top: 3
 .garage-section{border-top:1px solid var(--line);padding-top:15px;margin-top:18px}
 @media(max-width:520px){.garage-stats{grid-template-columns:1fr 1fr}.vehicle-actions button{flex:1}}
 
+/* REVWORKZ MOBILE POLISH — BLACK & ELECTRIC BLUE */
+:root {
+  --rw-blue: #168bff;
+  --rw-blue-soft: #69bdff;
+  --rw-surface: #0c1420;
+}
+
+::selection {
+  background: rgba(22,139,255,.35);
+  color: #fff;
+}
+
+a {
+  color: var(--rw-blue-soft);
+}
+
+button, input, select, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+button.secondary,
+.mode-button,
+.feed-tab,
+.save-button {
+  color: #e8f3ff;
+}
+
+button.secondary:active,
+.mode-button:active,
+.feed-tab:active,
+.save-button:active,
+.dashboard-button:active {
+  transform: scale(.985);
+}
+
+.card,
+.feed-card,
+.feed-filters,
+.calculator,
+.photo-upload-box {
+  backdrop-filter: blur(12px);
+}
+
+.status {
+  box-shadow: inset 3px 0 0 var(--rw-blue);
+}
+
+.tag {
+  font-weight: 750;
+}
+
+.feed-cover {
+  isolation: isolate;
+}
+
+.feed-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    rgba(5,10,17,.08),
+    rgba(5,10,17,.42)
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
+.feed-cover .cover-icon {
+  text-shadow: 0 8px 24px rgba(0,0,0,.45);
+}
+
+.feed-actions button {
+  min-height: 48px;
+}
+
+.save-button {
+  min-height: 40px;
+}
+
+input, select, textarea {
+  font-size: 16px;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--rw-blue);
+}
+
+:focus-visible {
+  outline-color: var(--rw-blue-soft);
+}
+
+@media (max-width: 520px) {
+  main {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  header {
+    min-height: 62px;
+  }
+
+  .hero {
+    padding-top: 30px;
+  }
+
+  .hero h1 {
+    letter-spacing: -1.6px;
+  }
+
+  .card {
+    padding: 17px;
+    margin: 14px 0;
+  }
+
+  .dashboard-grid {
+    gap: 10px;
+  }
+
+  .dashboard-button {
+    min-height: 126px;
+    padding: 16px 12px;
+  }
+
+  .feed-cover {
+    min-height: 145px;
+  }
+
+  .feed-content {
+    padding: 15px;
+  }
+
+  .feed-topline {
+    align-items: center;
+  }
+
+  .feed-topline h3 {
+    font-size: 18px;
+  }
+
+  .feed-actions {
+    flex-direction: column;
+  }
+
+  .feed-actions button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+
 </style>
 </head>
 
