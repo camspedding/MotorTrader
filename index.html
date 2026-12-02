@@ -4,23 +4,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111111">
-<title>MotorTrader</title>
+<meta name="theme-color" content="#080b10">
+<title>RevWorkz</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root {
-  --bg:#101112;
-  --panel:#1b1d1f;
-  --line:#303337;
-  --orange:#ff791f;
-  --muted:#aeb3b8;
-  --white:#f6f6f6;
+  --bg:#080b10;
+  --panel:#111720;
+  --line:#263342;
+  --blue:#168bff;
+  --blue-light:#48aaff;
+  --muted:#a5b2c2;
+  --white:#f5f8fc;
 }
 * { box-sizing:border-box; }
 body {
   margin:0;
-  background:var(--bg);
+  background:radial-gradient(ellipse at top,#101c2c 0%,var(--bg) 48%);
   color:var(--white);
   font:16px system-ui,-apple-system,sans-serif;
 }
@@ -31,34 +32,49 @@ header {
   justify-content:space-between;
   align-items:center;
   gap:10px;
+  background:#080b10ed;
+  position:sticky;
+  top:0;
+  z-index:10;
+  backdrop-filter:blur(14px);
 }
 .brand {
-  font-size:24px;
-  font-weight:850;
-  letter-spacing:-.8px;
+  font-size:25px;
+  font-weight:900;
+  letter-spacing:-1px;
 }
-.brand span { color:var(--orange); }
+.brand span { color:var(--blue); }
 main {
   max-width:760px;
   margin:auto;
   padding:20px 16px 60px;
 }
-.hero { padding:20px 4px; }
+.hero { padding:24px 4px; }
 .eyebrow {
-  color:var(--orange);
-  font-weight:700;
-  font-size:13px;
-  letter-spacing:1px;
+  color:var(--blue-light);
+  font-weight:800;
+  font-size:12px;
+  letter-spacing:1.5px;
   text-transform:uppercase;
 }
-h1 { font-size:32px; line-height:1.1; margin:9px 0; }
-p { color:var(--muted); line-height:1.5; }
+h1 {
+  font-size:34px;
+  line-height:1.1;
+  margin:9px 0;
+  letter-spacing:-1px;
+}
+h2 { letter-spacing:-.4px; }
+p {
+  color:var(--muted);
+  line-height:1.5;
+}
 .card {
-  background:var(--panel);
+  background:linear-gradient(145deg,#151e29,#10151d);
   border:1px solid var(--line);
-  border-radius:16px;
+  border-radius:17px;
   padding:18px;
   margin:16px 0;
+  box-shadow:0 10px 30px #0003;
 }
 .tabs {
   display:flex;
@@ -67,35 +83,51 @@ p { color:var(--muted); line-height:1.5; }
   margin-bottom:14px;
 }
 button {
-  border:0;
+  border:1px solid #168bff;
   border-radius:10px;
-  background:var(--orange);
-  color:#171717;
+  background:linear-gradient(135deg,#168bff,#0864d4);
+  color:white;
   padding:12px 16px;
   font-weight:750;
   font-size:15px;
   cursor:pointer;
+  transition:.2s ease;
+  box-shadow:0 4px 15px #168bff25;
+}
+button:hover {
+  filter:brightness(1.15);
+  transform:translateY(-1px);
 }
 button.secondary {
-  background:#292c30;
-  color:var(--white);
-  border:1px solid var(--line);
+  background:#192432;
+  color:#eaf3ff;
+  border:1px solid #34475d;
+  box-shadow:none;
 }
-button:disabled { opacity:.45; cursor:not-allowed; }
+button:disabled {
+  opacity:.45;
+  cursor:not-allowed;
+  transform:none;
+}
 input,select,textarea {
   width:100%;
-  background:#111315;
-  border:1px solid #41454a;
+  background:#0b1119;
+  border:1px solid #35465a;
   color:var(--white);
   border-radius:10px;
   padding:12px;
   margin:6px 0 14px;
   font:inherit;
+  outline:none;
+}
+input:focus,select:focus,textarea:focus {
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px #168bff20;
 }
 textarea { min-height:90px; resize:vertical; }
 label {
   font-size:13px;
-  color:#d7dadd;
+  color:#d7e3f0;
   font-weight:650;
   display:block;
 }
@@ -108,8 +140,9 @@ label {
 .status {
   padding:12px;
   border-radius:10px;
-  background:#25292c;
-  color:#dce1e5;
+  background:#172333;
+  border:1px solid #30445b;
+  color:#dceaff;
   margin:12px 0;
   white-space:pre-wrap;
 }
@@ -120,22 +153,23 @@ label {
   margin-top:20px;
 }
 .dashboard-button {
-  background:#222529;
+  background:linear-gradient(145deg,#1a2736,#111923);
   color:white;
-  border:1px solid #41454a;
+  border:1px solid #30445b;
   border-radius:14px;
   padding:20px 10px;
   min-height:120px;
   font-size:18px;
   line-height:1.8;
+  box-shadow:0 6px 18px #0003;
 }
 .dashboard-button:hover {
-  border-color:var(--orange);
-  background:#303338;
+  border-color:var(--blue);
+  background:linear-gradient(145deg,#1b3652,#111923);
 }
 .dashboard-button small {
   display:block;
-  color:#aeb3b8;
+  color:#a5b2c2;
   font-size:12px;
   line-height:1.4;
 }
@@ -147,10 +181,11 @@ label {
 .job h3 { margin:0 0 5px; }
 .tag {
   display:inline-block;
-  border:1px solid #555;
+  border:1px solid #245c91;
+  background:#122b45;
   border-radius:30px;
   padding:3px 9px;
-  color:#ffb078;
+  color:#75bdff;
   font-size:12px;
   margin:4px 4px 4px 0;
 }
@@ -162,46 +197,46 @@ label {
   margin:14px 0;
 }
 .mode-button {
-  background:#222529;
+  background:#192432;
   color:white;
-  border:1px solid #41454a;
+  border:1px solid #34475d;
 }
 .mode-button.active {
-  background:var(--orange);
-  color:#171717;
-  border-color:var(--orange);
+  background:linear-gradient(135deg,#168bff,#0864d4);
+  color:white;
+  border-color:var(--blue);
 }
 .budget-notice {
-  background:#302619;
-  border:1px solid #76502b;
+  background:#10263b;
+  border:1px solid #2465a0;
   border-radius:10px;
   padding:12px;
   margin:12px 0;
-  color:#ffca91;
+  color:#a9d7ff;
 }
 .calculator {
-  background:#111315;
-  border:1px solid #41454a;
+  background:#0b1119;
+  border:1px solid #35465a;
   border-radius:14px;
   padding:16px;
   margin:18px 0;
 }
 .calculator h3 { margin-top:0; }
 .calculator-result {
-  background:#202b24;
-  border:1px solid #355640;
+  background:#102a40;
+  border:1px solid #2466a0;
   border-radius:12px;
   padding:16px;
   margin-top:12px;
 }
 .profit-number {
-  color:#65db91;
+  color:#55c9ff;
   font-size:27px;
   font-weight:850;
 }
 .negative-profit { color:#ff7777; }
 
-/* NEW JOB FEED */
+/* JOB FEED */
 .feed-heading {
   display:flex;
   justify-content:space-between;
@@ -216,17 +251,17 @@ label {
   margin:18px 0;
 }
 .feed-tab {
-  background:#24272b;
+  background:#192432;
   color:#eee;
   border:1px solid var(--line);
 }
 .feed-tab.active {
-  background:var(--orange);
-  color:#171717;
-  border-color:var(--orange);
+  background:linear-gradient(135deg,#168bff,#0864d4);
+  color:white;
+  border-color:var(--blue);
 }
 .feed-filters {
-  background:#141618;
+  background:#0c131c;
   border:1px solid var(--line);
   border-radius:14px;
   padding:14px;
@@ -236,24 +271,21 @@ label {
   margin:0 0 12px;
   font-size:16px;
 }
-.feed-filters .row {
-  gap:8px;
-}
+.feed-filters .row { gap:8px; }
 .feed-filters input,
-.feed-filters select {
-  margin-bottom:8px;
-}
+.feed-filters select { margin-bottom:8px; }
 .feed-count {
   color:var(--muted);
   font-size:13px;
   margin:10px 0;
 }
 .feed-card {
-  background:#1b1d1f;
-  border:1px solid var(--line);
+  background:linear-gradient(145deg,#151e29,#10151d);
+  border:1px solid #2c3d50;
   border-radius:16px;
   overflow:hidden;
   margin:18px 0;
+  box-shadow:0 8px 24px #0004;
 }
 .feed-cover {
   min-height:150px;
@@ -261,8 +293,8 @@ label {
   align-items:center;
   justify-content:center;
   position:relative;
-  background:linear-gradient(135deg,#34383d,#17191c);
-  border-bottom:1px solid var(--line);
+  background:linear-gradient(135deg,#174b7c,#101a2b);
+  border-bottom:1px solid #304d6b;
 }
 .feed-cover .cover-icon {
   font-size:65px;
@@ -272,34 +304,33 @@ label {
   position:absolute;
   left:14px;
   bottom:12px;
-  background:#111c;
-  border:1px solid #ffffff30;
+  background:#07111de8;
+  border:1px solid #4b9ee8;
   border-radius:30px;
   padding:6px 11px;
   font-size:12px;
   font-weight:700;
+  color:#d8edff;
 }
 .feed-cover.mechanical {
-  background:linear-gradient(135deg,#45413a,#1c1c1b);
+  background:linear-gradient(135deg,#164d80,#111b2a);
 }
 .feed-cover.cleaning {
-  background:linear-gradient(135deg,#244b51,#172226);
+  background:linear-gradient(135deg,#12566a,#111d27);
 }
 .feed-cover.detailing {
-  background:linear-gradient(135deg,#473b57,#211b2b);
+  background:linear-gradient(135deg,#234d85,#171d30);
 }
 .feed-cover.bodywork {
-  background:linear-gradient(135deg,#593c35,#241c1b);
+  background:linear-gradient(135deg,#285b83,#191d2b);
 }
 .feed-cover.performance {
-  background:linear-gradient(135deg,#583b22,#211b16);
+  background:linear-gradient(135deg,#0756a0,#111a2b);
 }
 .feed-cover.electrical {
-  background:linear-gradient(135deg,#29445d,#171f2b);
+  background:linear-gradient(135deg,#174b8c,#111c31);
 }
-.feed-content {
-  padding:16px;
-}
+.feed-content { padding:16px; }
 .feed-topline {
   display:flex;
   justify-content:space-between;
@@ -311,20 +342,21 @@ label {
   font-size:19px;
 }
 .save-button {
-  background:#292c30;
+  background:#192432;
   color:#fff;
-  border:1px solid #484d52;
+  border:1px solid #3d5875;
   padding:9px 11px;
   white-space:nowrap;
+  box-shadow:none;
 }
 .save-button.saved {
-  background:#382719;
-  color:#ffb078;
-  border-color:#a65b25;
+  background:#102f4c;
+  color:#75bdff;
+  border-color:#168bff;
 }
 .feed-description {
   margin:12px 0;
-  color:#d1d5d8;
+  color:#d1dce8;
   white-space:pre-wrap;
 }
 .feed-meta {
@@ -334,20 +366,20 @@ label {
   margin:10px 0;
 }
 .feed-meta span {
-  background:#25292d;
-  border:1px solid #3b4045;
+  background:#172333;
+  border:1px solid #30445b;
   border-radius:8px;
   padding:6px 9px;
   font-size:12px;
-  color:#d7dadd;
+  color:#d7e6f5;
 }
 .feed-budget {
-  background:#302619;
-  border:1px solid #76502b;
+  background:#10263b;
+  border:1px solid #2465a0;
   border-radius:10px;
   padding:12px;
   margin:14px 0;
-  color:#ffca91;
+  color:#a9d7ff;
 }
 .feed-budget strong {
   display:block;
@@ -364,15 +396,13 @@ label {
 .empty-feed {
   text-align:center;
   padding:30px 15px;
-  background:#17191b;
-  border:1px dashed #45494e;
+  background:#111a25;
+  border:1px dashed #3c5875;
   border-radius:14px;
 }
-.empty-feed .empty-icon {
-  font-size:38px;
-}
+.empty-feed .empty-icon { font-size:38px; }
 footer {
-  color:#858b91;
+  color:#858f9b;
   text-align:center;
   font-size:12px;
   padding:24px;
@@ -389,7 +419,7 @@ footer {
 <body>
 
 <header>
-  <div class="brand">MOTOR<span>TRADER</span></div>
+  <div class="brand">REV<span>WORKZ</span></div>
   <div style="display:flex;gap:8px">
     <button id="homeButton" class="secondary hidden">Home</button>
     <button id="signout" class="secondary hidden">Sign out</button>
@@ -405,7 +435,7 @@ footer {
 </section>
 
 <section id="auth" class="card">
-  <h2>Join MotorTrader</h2>
+  <h2>Join RevWorkz</h2>
   <div class="tabs">
     <button id="showSignup">Create account</button>
     <button id="showLogin" class="secondary">Log in</button>
@@ -593,7 +623,7 @@ footer {
             <span>Platform commission (10%)</span>
             <strong id="calcFee">£0.00</strong>
           </div>
-          <hr style="border-color:#355640">
+          <hr style="border-color:#2466a0">
           <div style="margin-top:12px">
             <div class="small">Estimated earnings after entered costs and commission</div>
             <div id="calcProfit" class="profit-number">£0.00</div>
@@ -683,7 +713,7 @@ footer {
     <p id="accountDetails"></p>
 
     <div id="enableMechanicPanel">
-      <h3>Become a MotorTrader provider</h3>
+      <h3>Become a RevWorkz provider</h3>
       <p>Enable Mechanic mode on this same account. You won't need another email address.</p>
       <button id="enableMechanic">Enable Mechanic Mode</button>
     </div>
@@ -715,7 +745,7 @@ footer {
 
 </section>
 
-<footer>MotorTrader early-access test • Not yet a public launch</footer>
+<footer>RevWorkz early-access test • Not yet a public launch</footer>
 </main>
 
 <script>
@@ -955,7 +985,7 @@ async function showApp(user) {
   $('homeButton').classList.remove('hidden');
 
   $('welcome').textContent =
-    'Welcome, ' + (profile.display_name || 'MotorTrader member');
+    'Welcome, ' + (profile.display_name || 'RevWorkz member');
 
   currentMode = 'customer';
 
