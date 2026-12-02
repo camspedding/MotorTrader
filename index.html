@@ -279,6 +279,32 @@ label {
   font-size:13px;
   margin:10px 0;
 }
+.radius-filter {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px;
+  margin:12px 0 5px;
+  background:#111e2c;
+  border:1px solid #30445b;
+  border-radius:10px;
+}
+.radius-filter input {
+  width:19px;
+  height:19px;
+  margin:0;
+  flex-shrink:0;
+  accent-color:var(--blue);
+}
+.radius-filter label {
+  font-size:14px;
+  cursor:pointer;
+}
+.distance-status {
+  font-size:12px;
+  color:var(--muted);
+  margin:8px 2px 0;
+}
 .feed-card {
   background:linear-gradient(145deg,#151e29,#10151d);
   border:1px solid #2c3d50;
@@ -631,6 +657,14 @@ footer {
           <button id="clearFilters" class="secondary" style="width:100%;margin-bottom:8px">Clear filters</button>
         </div>
       </div>
+
+      <div class="radius-filter">
+        <input id="withinRadius" type="checkbox">
+        <label for="withinRadius">Only show jobs within my work radius</label>
+      </div>
+      <div id="distanceStatus" class="distance-status">
+        Add your postcode in My Account to enable distance matching.
+      </div>
     </div>
 
     <div id="feedCount" class="feed-count"></div>
@@ -839,6 +873,14 @@ let selectedJobPhotos = [];
 const MAX_JOB_PHOTOS = 5;
 const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
 
+// DISTANCE MATCHING STATE
+
+let providerPostcode = '';
+let providerWorkRadius = 10;
+let providerLatitude = null;
+let providerLongitude = null;
+let distanceCalculationId = 0;
+
 const $ = id => document.getElementById(id);
 
 function message(id, text) {
@@ -983,6 +1025,11 @@ function showPage(page) {
 // MECHANIC PROFILE
 
 async function loadMechanicProfile() {
+  providerPostcode = '';
+  providerWorkRadius = 10;
+  providerLatitude = null;
+  providerLongitude = null;
+
   if (!currentProfile || !currentProfile.mechanic_enabled) return;
 
   const { data, error } = await db
@@ -1002,6 +1049,14 @@ async function loadMechanicProfile() {
     : '';
 
   $('bio').value = data.description || '';
+
+  providerPostcode = data.postcode || '';
+  providerWorkRadius = Number(data.work_radius) || 10;
+
+  $('distanceStatus').textContent = providerPostcode
+    ? 'Your work radius is ' + providerWorkRadius +
+      ' miles from ' + providerPostcode + '.'
+    : 'Add your postcode in My Account to enable distance matching.';
 }
 
 // SESSION
@@ -1135,6 +1190,11 @@ $('signout').onclick = async () => {
   currentProfile = null;
   savedJobIds = [];
   selectedJobPhotos = [];
+  allOpenJobs = [];
+  providerPostcode = '';
+  providerWorkRadius = 10;
+  providerLatitude = null;
+  providerLongitude = null;
   await loadSession();
 };
 
@@ -1192,11 +1252,18 @@ $('enableMechanic').onclick = async () => {
 $('saveMechanic').onclick = async () => {
   if (!currentProfile) return;
 
+  const radiusValue = Number($('radius').value);
+
+  if (!Number.isFinite(radiusValue) || radiusValue < 1 || radiusValue > 200) {
+    message('mechanicStatus', 'Please enter a work radius between 1 and 200 miles.');
+    return;
+  }
+
   const payload = {
     id: currentProfile.id,
     business_name: $('businessName').value.trim(),
     postcode: $('mechanicPostcode').value.trim(),
-    work_radius: Number($('radius').value) || 10,
+    work_radius: radiusValue,
     services: $('services').value
       .split(',')
       .map(x => x.trim())
@@ -1204,9 +1271,13 @@ $('saveMechanic').onclick = async () => {
     description: $('bio').value.trim()
   };
 
+  $('saveMechanic').disabled = true;
+
   const { error } = await db
     .from('mechanic_profiles')
     .upsert(payload);
+
+  $('saveMechanic').disabled = false;
 
   message(
     'mechanicStatus',
@@ -1214,6 +1285,22 @@ $('saveMechanic').onclick = async () => {
       ? 'Could not save: ' + error.message
       : 'Mechanic profile saved.'
   );
+
+  if (!error) {
+    providerPostcode = payload.postcode;
+    providerWorkRadius = payload.work_radius;
+    providerLatitude = null;
+    providerLongitude = null;
+
+    $('distanceStatus').textContent = providerPostcode
+      ? 'Your work radius is ' + providerWorkRadius +
+        ' miles from ' + providerPostcode + '.'
+      : 'Add your postcode to enable distance matching.';
+
+    if (currentMode === 'mechanic') {
+      await refreshJobs();
+    }
+  }
 };
 
 // JOB PHOTO SELECTION AND PREVIEW
@@ -1480,6 +1567,173 @@ function getJobCategory(workType) {
   return { name:workType || 'Automotive work', icon:'🚘', style:'mechanical' };
 }
 
+// DISTANCE MATCHING
+
+function normalisePostcode(postcode) {
+  return String(postcode || '')
+    .replace(/\s+/g, '')
+    .toUpperCase();
+}
+
+async function lookupPostcode(postcode) {
+  const cleanPostcode = normalisePostcode(postcode);
+
+  if (!cleanPostcode) return null;
+
+  try {
+    const response = await fetch(
+      'https://api.postcodes.io/postcodes/' +
+      encodeURIComponent(cleanPostcode)
+    );
+
+    if (!response.ok) return null;
+
+    const data = await response.json();
+
+    if (
+      data.status !== 200 ||
+      !data.result ||
+      !Number.isFinite(data.result.latitude) ||
+      !Number.isFinite(data.result.longitude)
+    ) {
+      return null;
+    }
+
+    return {
+      latitude: data.result.latitude,
+      longitude: data.result.longitude
+    };
+  } catch (error) {
+    console.warn('Provider postcode lookup failed:', error);
+    return null;
+  }
+}
+
+function calculateDistanceMiles(lat1, lon1, lat2, lon2) {
+  const toRadians = degrees => degrees * Math.PI / 180;
+  const earthRadiusMiles = 3958.8;
+
+  const latitudeDifference = toRadians(lat2 - lat1);
+  const longitudeDifference = toRadians(lon2 - lon1);
+
+  const a =
+    Math.sin(latitudeDifference / 2) ** 2 +
+    Math.cos(toRadians(lat1)) *
+    Math.cos(toRadians(lat2)) *
+    Math.sin(longitudeDifference / 2) ** 2;
+
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+  return earthRadiusMiles * c;
+}
+
+async function enrichJobDistances(jobs) {
+  const calculationId = ++distanceCalculationId;
+
+  jobs.forEach(job => {
+    job.distance_miles = null;
+  });
+
+  providerLatitude = null;
+  providerLongitude = null;
+
+  if (!providerPostcode) {
+    $('distanceStatus').textContent =
+      'Add your postcode in My Account to enable distance matching.';
+    return;
+  }
+
+  $('distanceStatus').textContent =
+    'Calculating distances from ' + providerPostcode + '...';
+
+  const providerLocation = await lookupPostcode(providerPostcode);
+
+  if (calculationId !== distanceCalculationId) return;
+
+  if (!providerLocation) {
+    $('distanceStatus').textContent =
+      'We could not locate your provider postcode. Please check it in My Account.';
+    return;
+  }
+
+  providerLatitude = providerLocation.latitude;
+  providerLongitude = providerLocation.longitude;
+
+  const uniquePostcodes = [
+    ...new Set(
+      jobs
+        .map(job => normalisePostcode(job.postcode))
+        .filter(Boolean)
+    )
+  ];
+
+  const locationMap = new Map();
+
+  // Postcodes.io bulk endpoint accepts batches of up to 100 postcodes.
+
+  for (let i = 0; i < uniquePostcodes.length; i += 100) {
+    const batch = uniquePostcodes.slice(i, i + 100);
+
+    try {
+      const response = await fetch(
+        'https://api.postcodes.io/postcodes',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            postcodes: batch
+          })
+        }
+      );
+
+      if (!response.ok) continue;
+
+      const result = await response.json();
+
+      (result.result || []).forEach(item => {
+        if (
+          item.result &&
+          Number.isFinite(item.result.latitude) &&
+          Number.isFinite(item.result.longitude)
+        ) {
+          locationMap.set(
+            normalisePostcode(item.query),
+            {
+              latitude: item.result.latitude,
+              longitude: item.result.longitude
+            }
+          );
+        }
+      });
+    } catch (error) {
+      console.warn('Job postcode lookup failed:', error);
+    }
+
+    if (calculationId !== distanceCalculationId) return;
+  }
+
+  jobs.forEach(job => {
+    const location = locationMap.get(
+      normalisePostcode(job.postcode)
+    );
+
+    job.distance_miles = location
+      ? calculateDistanceMiles(
+          providerLatitude,
+          providerLongitude,
+          location.latitude,
+          location.longitude
+        )
+      : null;
+  });
+
+  $('distanceStatus').textContent =
+    'Showing distances from ' + providerPostcode +
+    ' • Your work radius: ' + providerWorkRadius + ' miles.';
+}
+
 // FEED FILTERS
 
 function getFilteredJobs() {
@@ -1493,6 +1747,13 @@ function getFilteredJobs() {
 
   if (currentFeedTab === 'saved') {
     jobs = jobs.filter(job => isJobSaved(job.id));
+  }
+
+  if ($('withinRadius').checked) {
+    jobs = jobs.filter(job =>
+      Number.isFinite(job.distance_miles) &&
+      job.distance_miles <= providerWorkRadius
+    );
   }
 
   if (search) {
@@ -1615,6 +1876,10 @@ function renderJobs() {
       ? new Date(job.created_at).toLocaleDateString('en-GB')
       : '';
 
+    const distanceHtml = Number.isFinite(job.distance_miles)
+      ? `<span>🚗 ${job.distance_miles.toFixed(1)} miles away</span>`
+      : `<span>📍 Distance unavailable</span>`;
+
     return `
       <article class="feed-card">
 
@@ -1645,6 +1910,7 @@ function renderJobs() {
             <span>📅 ${escapeHtml(created)}</span>
             <span>📍 ${escapeHtml(job.postcode || 'Location not set')}</span>
             <span>${escapeHtml(category.name)}</span>
+            ${distanceHtml}
           </div>
 
           <p class="feed-description">${escapeHtml(job.description || '')}</p>
@@ -1693,6 +1959,9 @@ async function refreshJobs() {
   }
 
   allOpenJobs = data || [];
+
+  await enrichJobDistances(allOpenJobs);
+
   renderJobs();
 }
 
@@ -1712,7 +1981,8 @@ $('savedJobsTab').onclick = () => {
   'jobSearch',
   'jobCategoryFilter',
   'maxBudgetFilter',
-  'jobSort'
+  'jobSort',
+  'withinRadius'
 ].forEach(id => {
   $(id).addEventListener('input', renderJobs);
   $(id).addEventListener('change', renderJobs);
@@ -1723,6 +1993,7 @@ function clearJobFilters() {
   $('jobCategoryFilter').value = '';
   $('maxBudgetFilter').value = '';
   $('jobSort').value = 'newest';
+  $('withinRadius').checked = false;
   renderJobs();
 }
 
@@ -2041,6 +2312,11 @@ db.auth.onAuthStateChange((_event, session) => {
     currentProfile = null;
     savedJobIds = [];
     selectedJobPhotos = [];
+    allOpenJobs = [];
+    providerPostcode = '';
+    providerWorkRadius = 10;
+    providerLatitude = null;
+    providerLongitude = null;
     $('app').classList.add('hidden');
     $('auth').classList.remove('hidden');
     $('signout').classList.add('hidden');
