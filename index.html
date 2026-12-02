@@ -401,6 +401,52 @@ label {
   border-radius:14px;
 }
 .empty-feed .empty-icon { font-size:38px; }
+
+/* JOB PHOTO UPLOADS */
+.photo-upload-box {
+  background:#0b1119;
+  border:1px dashed #3d5875;
+  border-radius:12px;
+  padding:15px;
+  margin:12px 0 16px;
+}
+.photo-upload-box input {
+  border:0;
+  padding:8px 0;
+  margin:8px 0;
+  background:transparent;
+}
+.photo-preview-grid,
+.job-photo-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  margin:12px 0;
+}
+.photo-preview-grid img,
+.job-photo-grid img {
+  width:100%;
+  aspect-ratio:1;
+  object-fit:cover;
+  border-radius:10px;
+  border:1px solid #35465a;
+}
+.job-photo-grid a {
+  display:block;
+  min-width:0;
+}
+.job-photo-grid img {
+  cursor:zoom-in;
+}
+.photo-help {
+  color:var(--muted);
+  font-size:12px;
+}
+.photo-count {
+  color:var(--blue-light);
+  font-size:13px;
+  font-weight:700;
+}
 footer {
   color:#858f9b;
   text-align:center;
@@ -412,6 +458,10 @@ footer {
   h1 { font-size:28px; }
   .feed-cover { min-height:125px; }
   .feed-content { padding:13px; }
+  .photo-preview-grid,
+  .job-photo-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
 }
 </style>
 </head>
@@ -683,6 +733,22 @@ footer {
     <label>Description</label>
     <textarea id="description" placeholder="Describe the work required"></textarea>
 
+    <label>Photos of your vehicle or the work required</label>
+    <div class="photo-upload-box">
+      <p class="photo-help">
+        Add up to 5 photos to help providers understand the job.
+        Maximum 5MB per photo.
+      </p>
+      <input
+        id="jobPhotos"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+      >
+      <div id="photoCount" class="photo-count">0 of 5 photos selected</div>
+      <div id="photoPreview" class="photo-preview-grid"></div>
+    </div>
+
     <div class="row">
       <div>
         <label>Postcode</label>
@@ -768,6 +834,10 @@ let selectedJobBudget = null;
 let allOpenJobs = [];
 let currentFeedTab = 'all';
 let savedJobIds = [];
+
+let selectedJobPhotos = [];
+const MAX_JOB_PHOTOS = 5;
+const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
 
 const $ = id => document.getElementById(id);
 
@@ -1064,6 +1134,7 @@ $('signout').onclick = async () => {
   await db.auth.signOut();
   currentProfile = null;
   savedJobIds = [];
+  selectedJobPhotos = [];
   await loadSession();
 };
 
@@ -1145,6 +1216,110 @@ $('saveMechanic').onclick = async () => {
   );
 };
 
+// JOB PHOTO SELECTION AND PREVIEW
+
+$('jobPhotos').addEventListener('change', event => {
+  const files = Array.from(event.target.files || []);
+
+  selectedJobPhotos = [];
+
+  if (files.length > MAX_JOB_PHOTOS) {
+    message('jobStatus', 'Please select no more than 5 photos.');
+    event.target.value = '';
+    renderPhotoPreviews();
+    return;
+  }
+
+  for (const file of files) {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      message('jobStatus', 'Please use JPG, PNG or WebP images.');
+      event.target.value = '';
+      renderPhotoPreviews();
+      return;
+    }
+
+    if (file.size > MAX_PHOTO_SIZE) {
+      message('jobStatus', 'Each photo must be 5MB or smaller.');
+      event.target.value = '';
+      renderPhotoPreviews();
+      return;
+    }
+  }
+
+  selectedJobPhotos = files;
+  $('jobStatus').textContent = '';
+  renderPhotoPreviews();
+});
+
+function renderPhotoPreviews() {
+  $('photoCount').textContent =
+    selectedJobPhotos.length + ' of 5 photos selected';
+
+  $('photoPreview').innerHTML = '';
+
+  selectedJobPhotos.forEach(file => {
+    const image = document.createElement('img');
+    const objectUrl = URL.createObjectURL(file);
+
+    image.src = objectUrl;
+    image.alt = 'Selected job photo';
+
+    image.onload = () => URL.revokeObjectURL(objectUrl);
+
+    $('photoPreview').appendChild(image);
+  });
+}
+
+// UPLOAD PHOTOS TO SUPABASE STORAGE
+
+async function uploadJobPhotos(files) {
+  const uploadedPaths = [];
+  const publicUrls = [];
+
+  for (const file of files) {
+    const extension = file.type === 'image/png'
+      ? 'png'
+      : file.type === 'image/webp'
+        ? 'webp'
+        : 'jpg';
+
+    const path =
+      currentProfile.id + '/' +
+      crypto.randomUUID() + '.' + extension;
+
+    const { error } = await db.storage
+      .from('job-photos')
+      .upload(path, file, {
+        cacheControl: '3600',
+        upsert: false,
+        contentType: file.type
+      });
+
+    if (error) {
+      if (uploadedPaths.length) {
+        await db.storage
+          .from('job-photos')
+          .remove(uploadedPaths);
+      }
+
+      throw new Error('Photo upload failed: ' + error.message);
+    }
+
+    uploadedPaths.push(path);
+
+    const { data } = db.storage
+      .from('job-photos')
+      .getPublicUrl(path);
+
+    publicUrls.push(data.publicUrl);
+  }
+
+  return {
+    publicUrls,
+    uploadedPaths
+  };
+}
+
 // CUSTOMER POSTS JOB
 
 $('submitJob').onclick = async () => {
@@ -1164,35 +1339,66 @@ $('submitJob').onclick = async () => {
 
   const budget = $('budget').value;
 
-  const payload = {
-    customer_id: currentProfile.id,
-    vehicle,
-    work_type: $('workType').value,
-    description,
-    postcode,
-    budget: budget ? Number(budget) : null,
-    parts_preference: $('parts').value
-  };
-
   $('submitJob').disabled = true;
+  message('jobStatus', 'Preparing your job request...');
 
-  const { error } = await db
-    .from('jobs')
-    .insert(payload);
+  let uploadedPaths = [];
 
-  $('submitJob').disabled = false;
+  try {
+    let photoUrls = [];
 
-  if (error) {
+    if (selectedJobPhotos.length) {
+      message('jobStatus', 'Uploading your photos...');
+
+      const uploadResult = await uploadJobPhotos(selectedJobPhotos);
+
+      photoUrls = uploadResult.publicUrls;
+      uploadedPaths = uploadResult.uploadedPaths;
+    }
+
+    const payload = {
+      customer_id: currentProfile.id,
+      vehicle,
+      work_type: $('workType').value,
+      description,
+      postcode,
+      budget: budget ? Number(budget) : null,
+      parts_preference: $('parts').value,
+      photo_urls: photoUrls
+    };
+
+    message('jobStatus', 'Publishing your job request...');
+
+    const { error } = await db
+      .from('jobs')
+      .insert(payload);
+
+    if (error) {
+      if (uploadedPaths.length) {
+        await db.storage
+          .from('job-photos')
+          .remove(uploadedPaths);
+      }
+
+      throw new Error(error.message);
+    }
+
+    message('jobStatus', 'Your job request and photos have been published!');
+
+    $('vehicle').value = '';
+    $('description').value = '';
+    $('jobPostcode').value = '';
+    $('budget').value = '';
+    $('jobPhotos').value = '';
+
+    selectedJobPhotos = [];
+    renderPhotoPreviews();
+
+  } catch (error) {
     message('jobStatus', 'Could not publish: ' + error.message);
-    return;
+  } finally {
+    $('submitJob').disabled = false;
   }
-
-  message('jobStatus', 'Your job request has been published.');
-
-  $('vehicle').value = '';
-  $('description').value = '';
-  $('jobPostcode').value = '';
-  $('budget').value = '';
 };
 
 // HTML SECURITY HELPER
@@ -1205,6 +1411,37 @@ function escapeHtml(s) {
     '"':'&quot;',
     "'":'&#39;'
   }[c]));
+}
+
+// JOB PHOTO DISPLAY
+
+function renderJobPhotos(photoUrls, altText) {
+  if (!Array.isArray(photoUrls) || !photoUrls.length) {
+    return '';
+  }
+
+  return `
+    <div class="job-photo-grid">
+      ${photoUrls.map(url => {
+        const safeUrl = escapeHtml(url);
+
+        return `
+          <a
+            href="${safeUrl}"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open ${escapeHtml(altText)}"
+          >
+            <img
+              src="${safeUrl}"
+              alt="${escapeHtml(altText)}"
+              loading="lazy"
+            >
+          </a>
+        `;
+      }).join('')}
+    </div>
+  `;
 }
 
 // FEED CATEGORY DISPLAY
@@ -1381,10 +1618,13 @@ function renderJobs() {
     return `
       <article class="feed-card">
 
-        <div class="feed-cover ${category.style}">
-          <div class="cover-icon">${category.icon}</div>
-          <div class="cover-category">${escapeHtml(category.name)}</div>
-        </div>
+        ${Array.isArray(job.photo_urls) && job.photo_urls.length
+          ? renderJobPhotos(job.photo_urls, 'Customer vehicle or job photo')
+          : `<div class="feed-cover ${category.style}">
+               <div class="cover-icon">${category.icon}</div>
+               <div class="cover-category">${escapeHtml(category.name)}</div>
+             </div>`
+        }
 
         <div class="feed-content">
 
@@ -1440,7 +1680,7 @@ async function refreshJobs() {
 
   const { data, error } = await db
     .from('jobs')
-    .select('id,vehicle,work_type,description,postcode,budget,parts_preference,created_at,status')
+    .select('id,vehicle,work_type,description,postcode,budget,parts_preference,photo_urls,created_at,status')
     .eq('status', 'open')
     .is('accepted_offer_id', null)
     .order('created_at', { ascending: false })
@@ -1646,7 +1886,7 @@ async function refreshMyRepairs() {
 
   const { data: jobs, error } = await db
     .from('jobs')
-    .select('id,vehicle,work_type,description,postcode,budget,status,accepted_offer_id,created_at')
+    .select('id,vehicle,work_type,description,postcode,budget,photo_urls,status,accepted_offer_id,created_at')
     .eq('customer_id', currentProfile.id)
     .order('created_at', { ascending: false });
 
@@ -1726,6 +1966,9 @@ async function refreshMyRepairs() {
         <span class="tag">${escapeHtml(job.work_type)}</span>
         <span class="tag">${escapeHtml(job.postcode || 'Location not set')}</span>
         <p>${escapeHtml(job.description || '')}</p>
+
+        ${renderJobPhotos(job.photo_urls, 'Your uploaded vehicle photo')}
+
         <div class="small">
           ${job.status === 'booked'
             ? 'BOOKED • Your provider has been chosen'
@@ -1797,6 +2040,7 @@ db.auth.onAuthStateChange((_event, session) => {
   } else {
     currentProfile = null;
     savedJobIds = [];
+    selectedJobPhotos = [];
     $('app').classList.add('hidden');
     $('auth').classList.remove('hidden');
     $('signout').classList.add('hidden');
