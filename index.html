@@ -200,6 +200,177 @@ label {
   font-weight:850;
 }
 .negative-profit { color:#ff7777; }
+
+/* NEW JOB FEED */
+.feed-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.feed-tabs {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin:18px 0;
+}
+.feed-tab {
+  background:#24272b;
+  color:#eee;
+  border:1px solid var(--line);
+}
+.feed-tab.active {
+  background:var(--orange);
+  color:#171717;
+  border-color:var(--orange);
+}
+.feed-filters {
+  background:#141618;
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:14px;
+  margin:14px 0 18px;
+}
+.feed-filters h3 {
+  margin:0 0 12px;
+  font-size:16px;
+}
+.feed-filters .row {
+  gap:8px;
+}
+.feed-filters input,
+.feed-filters select {
+  margin-bottom:8px;
+}
+.feed-count {
+  color:var(--muted);
+  font-size:13px;
+  margin:10px 0;
+}
+.feed-card {
+  background:#1b1d1f;
+  border:1px solid var(--line);
+  border-radius:16px;
+  overflow:hidden;
+  margin:18px 0;
+}
+.feed-cover {
+  min-height:150px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  background:linear-gradient(135deg,#34383d,#17191c);
+  border-bottom:1px solid var(--line);
+}
+.feed-cover .cover-icon {
+  font-size:65px;
+  filter:drop-shadow(0 5px 12px #0008);
+}
+.feed-cover .cover-category {
+  position:absolute;
+  left:14px;
+  bottom:12px;
+  background:#111c;
+  border:1px solid #ffffff30;
+  border-radius:30px;
+  padding:6px 11px;
+  font-size:12px;
+  font-weight:700;
+}
+.feed-cover.mechanical {
+  background:linear-gradient(135deg,#45413a,#1c1c1b);
+}
+.feed-cover.cleaning {
+  background:linear-gradient(135deg,#244b51,#172226);
+}
+.feed-cover.detailing {
+  background:linear-gradient(135deg,#473b57,#211b2b);
+}
+.feed-cover.bodywork {
+  background:linear-gradient(135deg,#593c35,#241c1b);
+}
+.feed-cover.performance {
+  background:linear-gradient(135deg,#583b22,#211b16);
+}
+.feed-cover.electrical {
+  background:linear-gradient(135deg,#29445d,#171f2b);
+}
+.feed-content {
+  padding:16px;
+}
+.feed-topline {
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:10px;
+}
+.feed-topline h3 {
+  margin:0 0 5px;
+  font-size:19px;
+}
+.save-button {
+  background:#292c30;
+  color:#fff;
+  border:1px solid #484d52;
+  padding:9px 11px;
+  white-space:nowrap;
+}
+.save-button.saved {
+  background:#382719;
+  color:#ffb078;
+  border-color:#a65b25;
+}
+.feed-description {
+  margin:12px 0;
+  color:#d1d5d8;
+  white-space:pre-wrap;
+}
+.feed-meta {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin:10px 0;
+}
+.feed-meta span {
+  background:#25292d;
+  border:1px solid #3b4045;
+  border-radius:8px;
+  padding:6px 9px;
+  font-size:12px;
+  color:#d7dadd;
+}
+.feed-budget {
+  background:#302619;
+  border:1px solid #76502b;
+  border-radius:10px;
+  padding:12px;
+  margin:14px 0;
+  color:#ffca91;
+}
+.feed-budget strong {
+  display:block;
+  font-size:21px;
+  margin-top:3px;
+}
+.feed-actions {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:14px;
+}
+.feed-actions button { flex:1; }
+.empty-feed {
+  text-align:center;
+  padding:30px 15px;
+  background:#17191b;
+  border:1px dashed #45494e;
+  border-radius:14px;
+}
+.empty-feed .empty-icon {
+  font-size:38px;
+}
 footer {
   color:#858b91;
   text-align:center;
@@ -209,6 +380,8 @@ footer {
 @media(max-width:520px) {
   .row { grid-template-columns:1fr; }
   h1 { font-size:28px; }
+  .feed-cover { min-height:125px; }
+  .feed-content { padding:13px; }
 }
 </style>
 </head>
@@ -228,7 +401,7 @@ footer {
 <section class="hero">
   <div class="eyebrow">Built for the people who keep cars moving</div>
   <h1>Your automotive marketplace starts here.</h1>
-  <p>Find skilled mechanics, post repair jobs and build your automotive business.</p>
+  <p>Find skilled automotive providers, post jobs and build your automotive business.</p>
 </section>
 
 <section id="auth" class="card">
@@ -241,23 +414,18 @@ footer {
   <div id="signupPanel">
     <label>Your name</label>
     <input id="name" autocomplete="name" placeholder="e.g. Alex Smith">
-
     <label>Email address</label>
     <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
-
     <label>Password</label>
     <input id="password" type="password" autocomplete="new-password" placeholder="At least 8 characters">
-
     <button id="signup">Create my account</button>
   </div>
 
   <div id="loginPanel" class="hidden">
     <label>Email address</label>
     <input id="loginEmail" type="email" autocomplete="email">
-
     <label>Password</label>
     <input id="loginPassword" type="password" autocomplete="current-password">
-
     <button id="login">Log in</button>
   </div>
 
@@ -271,12 +439,10 @@ footer {
   <div class="card">
     <h2 id="welcome">Welcome</h2>
     <p id="accountInfo"></p>
-
     <div class="mode-switch">
       <button id="customerMode" class="mode-button">Customer</button>
       <button id="mechanicMode" class="mode-button">Mechanic</button>
     </div>
-
     <div id="modeStatus" class="small"></div>
   </div>
 
@@ -295,7 +461,7 @@ footer {
     </div>
 
     <div class="dashboard-grid hidden" id="mechanicDashboard">
-      <button class="dashboard-button" data-page="findMechanic">🔍<br>Find Jobs<small>Browse customer requests</small></button>
+      <button class="dashboard-button" data-page="findMechanic">📱<br>All Jobs<small>Browse automotive work</small></button>
       <button class="dashboard-button" data-page="buyCar">🚘<br>Buy a Car<small>Browse vehicles for sale</small></button>
       <button class="dashboard-button" data-page="sellCar">💷<br>Sell My Car<small>Advertise your vehicle</small></button>
       <button class="dashboard-button" data-page="tradeCar">🔄<br>Trade My Car<small>Explore vehicle exchanges</small></button>
@@ -320,16 +486,74 @@ footer {
 
   <section id="upgradeCar" class="card hidden">
     <h2>Upgrade My Car</h2>
-    <p>Performance upgrades, remapping, vinyl wrapping, paintwork and modifications will be available here. This feed is coming next.</p>
+    <p>Performance upgrades, remapping, vinyl wrapping, paintwork and modifications will be available here.</p>
   </section>
 
-  <!-- MECHANIC JOB FEED -->
+  <!-- ALL JOBS FEED -->
 
   <section id="findMechanic" class="card hidden">
-    <h2>Available job requests</h2>
-    <p>Browse customer requests and send your own competitive quote.</p>
 
-    <button id="refreshJobs" class="secondary">Refresh jobs</button>
+    <div class="feed-heading">
+      <div>
+        <div class="eyebrow">Find your next job</div>
+        <h2 style="margin:5px 0">The job feed</h2>
+      </div>
+      <button id="refreshJobs" class="secondary">↻ Refresh</button>
+    </div>
+
+    <p>Browse automotive jobs, save the ones you like and quote when you're ready.</p>
+
+    <div class="feed-tabs">
+      <button id="allJobsTab" class="feed-tab active">All Jobs</button>
+      <button id="savedJobsTab" class="feed-tab">Saved Jobs ♡</button>
+    </div>
+
+    <div class="feed-filters">
+      <h3>Find jobs that suit you</h3>
+
+      <label>Search jobs</label>
+      <input id="jobSearch" placeholder="Search vehicle, job or postcode">
+
+      <div class="row">
+        <div>
+          <label>Service type</label>
+          <select id="jobCategoryFilter">
+            <option value="">All services</option>
+            <option value="servicing">Servicing</option>
+            <option value="repairs">Repairs</option>
+            <option value="diagnostics">Diagnostics / electrical</option>
+            <option value="brakes">Brakes / suspension</option>
+            <option value="engine">Engine repairs</option>
+            <option value="exhaust">Exhaust / replacement parts</option>
+            <option value="cleaning">Cleaning / valeting</option>
+            <option value="detailing">Polishing / detailing</option>
+            <option value="bodywork">Bodywork / cosmetic</option>
+            <option value="performance">Performance / modifications</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label>Maximum customer budget (£)</label>
+          <input id="maxBudgetFilter" type="number" min="0" placeholder="Any budget">
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Sort jobs by</label>
+          <select id="jobSort">
+            <option value="newest">Newest first</option>
+            <option value="budgetHigh">Highest suggested budget</option>
+            <option value="budgetLow">Lowest suggested budget</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:end">
+          <button id="clearFilters" class="secondary" style="width:100%;margin-bottom:8px">Clear filters</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="feedCount" class="feed-count"></div>
 
     <div id="jobs">
       <p>Loading jobs...</p>
@@ -338,16 +562,12 @@ footer {
     <!-- QUOTE PANEL -->
 
     <div id="offerPanel" class="card hidden">
-
       <h3>Submit your quote</h3>
       <p id="offerJobTitle"></p>
-
       <div id="offerBudgetNotice" class="budget-notice"></div>
 
       <label>Your total quote to the customer (£)</label>
       <input id="offerPrice" type="number" min="1" step="0.01" placeholder="e.g. 150">
-
-      <!-- PROFIT CALCULATOR -->
 
       <div class="calculator">
         <h3>🧮 Your profit calculator</h3>
@@ -355,37 +575,29 @@ footer {
 
         <label>Parts cost (£)</label>
         <input id="partsCost" type="number" min="0" step="0.01" value="0">
-
         <label>Travel costs (£)</label>
         <input id="travelCost" type="number" min="0" step="0.01" value="0">
-
         <label>Other expenses (£)</label>
         <input id="otherCosts" type="number" min="0" step="0.01" value="0">
 
         <div class="calculator-result">
-
           <div style="display:flex;justify-content:space-between;margin:7px 0">
             <span>Customer quote</span>
             <strong id="calcQuote">£0.00</strong>
           </div>
-
           <div style="display:flex;justify-content:space-between;margin:7px 0">
             <span>Parts and expenses</span>
             <strong id="calcCosts">£0.00</strong>
           </div>
-
           <div style="display:flex;justify-content:space-between;margin:7px 0">
             <span>Platform commission (10%)</span>
             <strong id="calcFee">£0.00</strong>
           </div>
-
           <hr style="border-color:#355640">
-
           <div style="margin-top:12px">
             <div class="small">Estimated earnings after entered costs and commission</div>
             <div id="calcProfit" class="profit-number">£0.00</div>
           </div>
-
           <p class="small">This is an estimate before tax and any costs not entered above.</p>
         </div>
       </div>
@@ -398,9 +610,7 @@ footer {
 
       <button id="submitOffer">Send quote to customer</button>
       <button id="cancelOffer" class="secondary">Cancel</button>
-
       <div id="offerStatus" class="status"></div>
-
     </div>
   </section>
 
@@ -409,13 +619,10 @@ footer {
   <section id="myRepairs" class="card hidden">
     <h2>My Repairs & Offers</h2>
     <p>View your repair requests, compare mechanics' quotes and accept the offer you want.</p>
-
     <button id="refreshMyRepairs" class="secondary">Refresh my repairs</button>
-
     <div id="myRepairsList">
       <p>Your repair requests will appear here.</p>
     </div>
-
     <div id="myRepairsStatus" class="status" aria-live="polite"></div>
   </section>
 
@@ -423,7 +630,7 @@ footer {
 
   <section id="postJob" class="card hidden">
     <h2>Fix My Car</h2>
-    <p>Tell mechanics what work your vehicle needs.</p>
+    <p>Tell automotive providers what work your vehicle needs.</p>
 
     <label>Vehicle</label>
     <input id="vehicle" placeholder="e.g. 2015 Volkswagen Golf GTI">
@@ -436,6 +643,10 @@ footer {
       <option>Brakes / suspension</option>
       <option>Engine repairs</option>
       <option>Exhaust / replacement parts</option>
+      <option>Cleaning / valeting</option>
+      <option>Polishing / detailing</option>
+      <option>Bodywork / cosmetic repairs</option>
+      <option>Performance / modifications</option>
       <option>Other</option>
     </select>
 
@@ -447,7 +658,6 @@ footer {
         <label>Postcode</label>
         <input id="jobPostcode" placeholder="e.g. BS1 4DJ">
       </div>
-
       <div>
         <label>Suggested budget (£, optional)</label>
         <input id="budget" type="number" min="0" step="0.01" placeholder="Optional">
@@ -456,13 +666,12 @@ footer {
 
     <label>Parts preference</label>
     <select id="parts">
-      <option value="Discuss with mechanic">Discuss with mechanic</option>
+      <option value="Discuss with mechanic">Discuss with provider</option>
       <option value="I will supply parts">I will supply parts</option>
-      <option value="Mechanic to supply parts">Mechanic to supply parts</option>
+      <option value="Mechanic to supply parts">Provider to supply parts</option>
     </select>
 
-    <p class="small">Your budget is a guide for mechanics, not a fixed price. They will submit their own quotes.</p>
-
+    <p class="small">Your budget is a guide, not a fixed price. Providers submit their own quotes.</p>
     <button id="submitJob">Publish job request</button>
     <div id="jobStatus" class="status"></div>
   </section>
@@ -474,7 +683,7 @@ footer {
     <p id="accountDetails"></p>
 
     <div id="enableMechanicPanel">
-      <h3>Become a MotorTrader mechanic</h3>
+      <h3>Become a MotorTrader provider</h3>
       <p>Enable Mechanic mode on this same account. You won't need another email address.</p>
       <button id="enableMechanic">Enable Mechanic Mode</button>
     </div>
@@ -507,7 +716,6 @@ footer {
 </section>
 
 <footer>MotorTrader early-access test • Not yet a public launch</footer>
-
 </main>
 
 <script>
@@ -527,10 +735,56 @@ let currentMode = 'customer';
 let selectedJobId = null;
 let selectedJobBudget = null;
 
+let allOpenJobs = [];
+let currentFeedTab = 'all';
+let savedJobIds = [];
+
 const $ = id => document.getElementById(id);
 
 function message(id, text) {
   $(id).textContent = text;
+}
+
+// SAVED JOBS
+
+function savedJobsStorageKey() {
+  return currentProfile
+    ? 'motortrader_saved_jobs_' + currentProfile.id
+    : 'motortrader_saved_jobs';
+}
+
+function loadSavedJobs() {
+  try {
+    savedJobIds = JSON.parse(
+      localStorage.getItem(savedJobsStorageKey()) || '[]'
+    );
+
+    if (!Array.isArray(savedJobIds)) savedJobIds = [];
+  } catch (error) {
+    savedJobIds = [];
+  }
+}
+
+function saveSavedJobs() {
+  localStorage.setItem(
+    savedJobsStorageKey(),
+    JSON.stringify(savedJobIds)
+  );
+}
+
+function isJobSaved(id) {
+  return savedJobIds.map(String).includes(String(id));
+}
+
+function toggleSavedJob(id) {
+  if (isJobSaved(id)) {
+    savedJobIds = savedJobIds.filter(x => String(x) !== String(id));
+  } else {
+    savedJobIds.push(String(id));
+  }
+
+  saveSavedJobs();
+  renderJobs();
 }
 
 // AUTHENTICATION
@@ -538,7 +792,6 @@ function message(id, text) {
 function authMode(mode) {
   $('signupPanel').classList.toggle('hidden', mode !== 'signup');
   $('loginPanel').classList.toggle('hidden', mode !== 'login');
-
   $('showSignup').classList.toggle('secondary', mode !== 'signup');
   $('showLogin').classList.toggle('secondary', mode !== 'login');
 }
@@ -570,7 +823,6 @@ function setMode(mode) {
 
   $('customerMode').classList.toggle('active', mode === 'customer');
   $('mechanicMode').classList.toggle('active', mode === 'mechanic');
-
   $('customerDashboard').classList.toggle('hidden', mode !== 'customer');
   $('mechanicDashboard').classList.toggle('hidden', mode !== 'mechanic');
 
@@ -580,7 +832,7 @@ function setMode(mode) {
   $('dashboardDescription').textContent =
     mode === 'customer'
       ? 'Post repair jobs, find services and explore vehicles.'
-      : 'Find customer jobs, send quotes and manage your mechanic profile.';
+      : 'Browse automotive jobs, send quotes and manage your profile.';
 
   message(
     'modeStatus',
@@ -695,6 +947,8 @@ async function showApp(user) {
       ['mechanic','garage'].includes(currentProfile.account_type);
   }
 
+  loadSavedJobs();
+
   $('auth').classList.add('hidden');
   $('app').classList.remove('hidden');
   $('signout').classList.remove('hidden');
@@ -779,6 +1033,7 @@ $('login').onclick = async () => {
 $('signout').onclick = async () => {
   await db.auth.signOut();
   currentProfile = null;
+  savedJobIds = [];
   await loadSession();
 };
 
@@ -792,7 +1047,6 @@ document.querySelectorAll('.dashboard-button').forEach(button => {
 
 $('enableMechanic').onclick = async () => {
   const errorBox = $('mechanicError');
-
   errorBox.textContent = 'Trying to enable Mechanic Mode...';
 
   if (!currentProfile) {
@@ -817,7 +1071,6 @@ $('enableMechanic').onclick = async () => {
     }
 
     currentProfile.mechanic_enabled = true;
-
     errorBox.textContent = 'Mechanic Mode enabled successfully!';
 
     $('mechanicSetup').classList.remove('hidden');
@@ -891,9 +1144,13 @@ $('submitJob').onclick = async () => {
     parts_preference: $('parts').value
   };
 
+  $('submitJob').disabled = true;
+
   const { error } = await db
     .from('jobs')
     .insert(payload);
+
+  $('submitJob').disabled = false;
 
   if (error) {
     message('jobStatus', 'Could not publish: ' + error.message);
@@ -920,10 +1177,236 @@ function escapeHtml(s) {
   }[c]));
 }
 
-// LOAD MECHANIC JOBS
+// FEED CATEGORY DISPLAY
+
+function getJobCategory(workType) {
+  const type = String(workType || '').toLowerCase();
+
+  if (type.includes('clean') || type.includes('valet')) {
+    return { name:'Cleaning / Valeting', icon:'🧽', style:'cleaning' };
+  }
+
+  if (type.includes('detail') || type.includes('polish')) {
+    return { name:'Polishing / Detailing', icon:'✨', style:'detailing' };
+  }
+
+  if (type.includes('body') || type.includes('paint') || type.includes('dent')) {
+    return { name:'Bodywork / Cosmetic', icon:'🎨', style:'bodywork' };
+  }
+
+  if (type.includes('performance') || type.includes('modification')) {
+    return { name:'Performance / Mods', icon:'🏎️', style:'performance' };
+  }
+
+  if (type.includes('diagnostic') || type.includes('electrical')) {
+    return { name:'Diagnostics / Electrical', icon:'⚡', style:'electrical' };
+  }
+
+  if (type.includes('repair') ||
+      type.includes('brake') ||
+      type.includes('engine') ||
+      type.includes('exhaust') ||
+      type.includes('servic')) {
+    return { name:workType, icon:'🔧', style:'mechanical' };
+  }
+
+  return { name:workType || 'Automotive work', icon:'🚘', style:'mechanical' };
+}
+
+// FEED FILTERS
+
+function getFilteredJobs() {
+  const search = $('jobSearch').value.trim().toLowerCase();
+  const category = $('jobCategoryFilter').value.toLowerCase();
+  const maxBudgetValue = $('maxBudgetFilter').value;
+  const maxBudget = maxBudgetValue === '' ? null : Number(maxBudgetValue);
+  const sort = $('jobSort').value;
+
+  let jobs = [...allOpenJobs];
+
+  if (currentFeedTab === 'saved') {
+    jobs = jobs.filter(job => isJobSaved(job.id));
+  }
+
+  if (search) {
+    jobs = jobs.filter(job => {
+      const searchable = [
+        job.vehicle,
+        job.work_type,
+        job.description,
+        job.postcode
+      ].join(' ').toLowerCase();
+
+      return searchable.includes(search);
+    });
+  }
+
+  if (category) {
+    jobs = jobs.filter(job => {
+      const type = String(job.work_type || '').toLowerCase();
+
+      if (category === 'diagnostics') {
+        return type.includes('diagnostic') || type.includes('electrical');
+      }
+      if (category === 'brakes') {
+        return type.includes('brake') || type.includes('suspension');
+      }
+      if (category === 'engine') return type.includes('engine');
+      if (category === 'exhaust') return type.includes('exhaust');
+      if (category === 'cleaning') {
+        return type.includes('clean') || type.includes('valet');
+      }
+      if (category === 'detailing') {
+        return type.includes('detail') || type.includes('polish');
+      }
+      if (category === 'bodywork') {
+        return type.includes('body') || type.includes('paint') ||
+          type.includes('dent') || type.includes('cosmetic');
+      }
+      if (category === 'performance') {
+        return type.includes('performance') || type.includes('modification');
+      }
+      if (category === 'servicing') return type.includes('servic');
+      if (category === 'repairs') return type === 'repairs';
+      if (category === 'other') return type === 'other';
+
+      return type.includes(category);
+    });
+  }
+
+  if (maxBudget !== null && Number.isFinite(maxBudget)) {
+    jobs = jobs.filter(job =>
+      job.budget !== null &&
+      Number(job.budget) <= maxBudget
+    );
+  }
+
+  if (sort === 'budgetHigh') {
+    jobs.sort((a,b) => (Number(b.budget) || 0) - (Number(a.budget) || 0));
+  } else if (sort === 'budgetLow') {
+    jobs.sort((a,b) => {
+      const av = a.budget === null ? Infinity : Number(a.budget);
+      const bv = b.budget === null ? Infinity : Number(b.budget);
+      return av - bv;
+    });
+  } else {
+    jobs.sort((a,b) =>
+      new Date(b.created_at || 0) - new Date(a.created_at || 0)
+    );
+  }
+
+  return jobs;
+}
+
+// RENDER JOB FEED
+
+function renderJobs() {
+  const jobs = getFilteredJobs();
+
+  $('allJobsTab').classList.toggle('active', currentFeedTab === 'all');
+  $('savedJobsTab').classList.toggle('active', currentFeedTab === 'saved');
+
+  $('savedJobsTab').textContent =
+    'Saved Jobs ♡ (' + savedJobIds.length + ')';
+
+  $('feedCount').textContent =
+    jobs.length + (jobs.length === 1 ? ' job found' : ' jobs found');
+
+  if (!jobs.length) {
+    $('jobs').innerHTML = currentFeedTab === 'saved'
+      ? `<div class="empty-feed">
+           <div class="empty-icon">♡</div>
+           <h3>No saved jobs yet</h3>
+           <p>When you see a job you like, tap the save button and it will appear here.</p>
+           <button class="secondary" id="backToAllJobs">Browse all jobs</button>
+         </div>`
+      : `<div class="empty-feed">
+           <div class="empty-icon">🔍</div>
+           <h3>No jobs found</h3>
+           <p>Try changing your search or filters. New customer requests will appear here.</p>
+           <button class="secondary" id="emptyClearFilters">Clear filters</button>
+         </div>`;
+    return;
+  }
+
+  $('jobs').innerHTML = jobs.map(job => {
+    const category = getJobCategory(job.work_type);
+    const saved = isJobSaved(job.id);
+
+    const budgetHtml = job.budget !== null
+      ? `<div class="feed-budget">
+           Customer suggested budget
+           <strong>£${Number(job.budget).toFixed(2)}</strong>
+           <span class="small">A guide only — submit your own quote.</span>
+         </div>`
+      : `<div class="feed-budget">
+           Customer has not specified a budget
+           <span class="small">You decide what to quote.</span>
+         </div>`;
+
+    const created = job.created_at
+      ? new Date(job.created_at).toLocaleDateString('en-GB')
+      : '';
+
+    return `
+      <article class="feed-card">
+
+        <div class="feed-cover ${category.style}">
+          <div class="cover-icon">${category.icon}</div>
+          <div class="cover-category">${escapeHtml(category.name)}</div>
+        </div>
+
+        <div class="feed-content">
+
+          <div class="feed-topline">
+            <div>
+              <h3>${escapeHtml(job.vehicle)}</h3>
+              <div class="small">${escapeHtml(job.postcode || 'Location not set')}</div>
+            </div>
+
+            <button
+              class="save-button ${saved ? 'saved' : ''}"
+              data-save-job="${escapeHtml(job.id)}">
+              ${saved ? '♥ Saved' : '♡ Save'}
+            </button>
+          </div>
+
+          <div class="feed-meta">
+            <span>📅 ${escapeHtml(created)}</span>
+            <span>📍 ${escapeHtml(job.postcode || 'Location not set')}</span>
+            <span>${escapeHtml(category.name)}</span>
+          </div>
+
+          <p class="feed-description">${escapeHtml(job.description || '')}</p>
+
+          ${budgetHtml}
+
+          <div class="small">
+            Parts preference: ${escapeHtml(job.parts_preference || 'Not specified')}
+          </div>
+
+          <div class="feed-actions">
+            <button
+              class="offer-button"
+              data-job-id="${escapeHtml(job.id)}"
+              data-vehicle="${escapeHtml(job.vehicle)}"
+              data-budget="${job.budget === null ? '' : escapeHtml(job.budget)}">
+              View job & submit quote
+            </button>
+          </div>
+
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+// LOAD JOBS FROM SUPABASE
 
 async function refreshJobs() {
   if (!currentProfile || currentMode !== 'mechanic') return;
+
+  $('jobs').innerHTML = '<p>Loading jobs...</p>';
 
   const { data, error } = await db
     .from('jobs')
@@ -931,7 +1414,7 @@ async function refreshJobs() {
     .eq('status', 'open')
     .is('accepted_offer_id', null)
     .order('created_at', { ascending: false })
-    .limit(30);
+    .limit(100);
 
   if (error) {
     $('jobs').textContent =
@@ -939,51 +1422,69 @@ async function refreshJobs() {
     return;
   }
 
-  if (!data || !data.length) {
-    $('jobs').innerHTML =
-      '<p>No open jobs yet. Customer requests will appear here.</p>';
+  allOpenJobs = data || [];
+  renderJobs();
+}
+
+// FEED TAB AND FILTER EVENTS
+
+$('allJobsTab').onclick = () => {
+  currentFeedTab = 'all';
+  renderJobs();
+};
+
+$('savedJobsTab').onclick = () => {
+  currentFeedTab = 'saved';
+  renderJobs();
+};
+
+[
+  'jobSearch',
+  'jobCategoryFilter',
+  'maxBudgetFilter',
+  'jobSort'
+].forEach(id => {
+  $(id).addEventListener('input', renderJobs);
+  $(id).addEventListener('change', renderJobs);
+});
+
+function clearJobFilters() {
+  $('jobSearch').value = '';
+  $('jobCategoryFilter').value = '';
+  $('maxBudgetFilter').value = '';
+  $('jobSort').value = 'newest';
+  renderJobs();
+}
+
+$('clearFilters').onclick = clearJobFilters;
+
+$('jobs').addEventListener('click', event => {
+  const saveButton = event.target.closest('[data-save-job]');
+  if (saveButton) {
+    toggleSavedJob(saveButton.dataset.saveJob);
     return;
   }
 
-  $('jobs').innerHTML = data.map(j => `
-    <article class="job">
-      <h3>${escapeHtml(j.vehicle)}</h3>
+  if (event.target.closest('#backToAllJobs')) {
+    currentFeedTab = 'all';
+    renderJobs();
+    return;
+  }
 
-      <span class="tag">${escapeHtml(j.work_type)}</span>
-      <span class="tag">${escapeHtml(j.postcode || 'Location not set')}</span>
+  if (event.target.closest('#emptyClearFilters')) {
+    clearJobFilters();
+    return;
+  }
 
-      <p>${escapeHtml(j.description || '')}</p>
+  const offerButton = event.target.closest('.offer-button');
+  if (!offerButton) return;
 
-      <div class="budget-notice">
-        ${j.budget !== null
-          ? 'Customer suggested budget: £' +
-            Number(j.budget).toFixed(2) +
-            '<br><span class="small">This is the customer’s budget, NOT a fixed price. Submit your own quote.</span>'
-          : 'No customer budget specified. Submit your own quote.'}
-      </div>
-
-      <div class="small">
-        Parts preference: ${escapeHtml(j.parts_preference || 'Not specified')}
-      </div>
-
-      <br>
-
-      <button class="offer-button"
-        data-job-id="${escapeHtml(j.id)}"
-        data-vehicle="${escapeHtml(j.vehicle)}"
-        data-budget="${j.budget === null ? '' : escapeHtml(j.budget)}">
-        Submit your quote
-      </button>
-    </article>
-  `).join('');
-}
+  openQuotePanel(offerButton);
+});
 
 // OPEN QUOTE PANEL
 
-$('jobs').addEventListener('click', event => {
-  const button = event.target.closest('.offer-button');
-  if (!button) return;
-
+function openQuotePanel(button) {
   selectedJobId = button.dataset.jobId;
 
   selectedJobBudget =
@@ -1002,11 +1503,9 @@ $('jobs').addEventListener('click', event => {
       : 'The customer has not specified a budget. You choose your own quote.';
 
   $('offerPrice').value = '';
-
   $('partsCost').value = '0';
   $('travelCost').value = '0';
   $('otherCosts').value = '0';
-
   $('offerMessage').value = '';
   $('offerDates').value = '';
   $('offerStatus').textContent = '';
@@ -1014,9 +1513,8 @@ $('jobs').addEventListener('click', event => {
   updateQuoteCalculator();
 
   $('offerPanel').classList.remove('hidden');
-
-  $('offerPanel').scrollIntoView({ behavior: 'smooth' });
-});
+  $('offerPanel').scrollIntoView({ behavior:'smooth' });
+}
 
 // QUOTE CALCULATOR
 
@@ -1027,31 +1525,19 @@ function updateQuoteCalculator() {
   const other = Math.max(0, Number($('otherCosts').value) || 0);
 
   const expenses = parts + travel + other;
-
-  // Illustrative 10% platform commission
   const commission = quote * 0.10;
-
   const profit = quote - expenses - commission;
 
-  $('calcQuote').textContent =
-    '£' + quote.toFixed(2);
-
-  $('calcCosts').textContent =
-    '£' + expenses.toFixed(2);
-
-  $('calcFee').textContent =
-    '£' + commission.toFixed(2);
-
-  $('calcProfit').textContent =
-    '£' + profit.toFixed(2);
+  $('calcQuote').textContent = '£' + quote.toFixed(2);
+  $('calcCosts').textContent = '£' + expenses.toFixed(2);
+  $('calcFee').textContent = '£' + commission.toFixed(2);
+  $('calcProfit').textContent = '£' + profit.toFixed(2);
 
   $('calcProfit').classList.toggle(
     'negative-profit',
     profit < 0
   );
 }
-
-// AUTOMATIC CALCULATOR UPDATES
 
 [
   'offerPrice',
@@ -1104,10 +1590,7 @@ $('submitOffer').onclick = async () => {
   $('submitOffer').disabled = false;
 
   if (error) {
-    message(
-      'offerStatus',
-      'Could not send quote: ' + error.message
-    );
+    message('offerStatus', 'Could not send quote: ' + error.message);
     return;
   }
 
@@ -1170,36 +1653,29 @@ async function refreshMyRepairs() {
     if (!offersByJob[offer.job_id]) {
       offersByJob[offer.job_id] = [];
     }
-
     offersByJob[offer.job_id].push(offer);
   });
 
   $('myRepairsList').innerHTML = jobs.map(job => {
-
     const jobOffers = offersByJob[job.id] || [];
     const accepted = job.accepted_offer_id;
 
     const offersHtml = jobOffers.length
       ? jobOffers.map(offer => {
-
           const isAccepted =
             accepted && String(accepted) === String(offer.id);
 
           return `
             <div class="job">
               <h4>Provider quote: £${Number(offer.quote_amount).toFixed(2)}</h4>
-
               <div class="small">
                 Provider account: ${escapeHtml(offer.mechanic_id)}
               </div>
-
               <p>${escapeHtml(offer.message || 'No message provided.')}</p>
-
               <p>
                 <strong>Availability:</strong>
                 ${escapeHtml(offer.proposed_dates || 'Not specified')}
               </p>
-
               ${isAccepted
                 ? '<span class="tag">Accepted</span>'
                 : accepted
@@ -1211,20 +1687,15 @@ async function refreshMyRepairs() {
                     </button>`}
             </div>
           `;
-
         }).join('')
-      : '<p>No offers yet. Mechanics will appear here when they quote.</p>';
+      : '<p>No offers yet. Providers will appear here when they quote.</p>';
 
     return `
       <article class="card">
-
         <h3>${escapeHtml(job.vehicle)}</h3>
-
         <span class="tag">${escapeHtml(job.work_type)}</span>
         <span class="tag">${escapeHtml(job.postcode || 'Location not set')}</span>
-
         <p>${escapeHtml(job.description || '')}</p>
-
         <div class="small">
           ${job.status === 'booked'
             ? 'BOOKED • Your provider has been chosen'
@@ -1232,7 +1703,6 @@ async function refreshMyRepairs() {
               ? 'Offer accepted'
               : 'Waiting for a booking'}
         </div>
-
         ${job.budget !== null
           ? `<div class="budget-notice">
                Your suggested budget: £${Number(job.budget).toFixed(2)}
@@ -1240,23 +1710,17 @@ async function refreshMyRepairs() {
                <span class="small">This was a guide, not a fixed price.</span>
              </div>`
           : ''}
-
         <h4>${jobOffers.length} ${jobOffers.length === 1 ? 'quote' : 'quotes'} received</h4>
-
         ${offersHtml}
-
       </article>
     `;
-
   }).join('');
 }
 
 // ACCEPT QUOTE
 
 $('myRepairsList').addEventListener('click', async event => {
-
   const button = event.target.closest('.accept-offer');
-
   if (!button || !currentProfile) return;
 
   const jobId = button.dataset.jobId;
@@ -1265,7 +1729,6 @@ $('myRepairsList').addEventListener('click', async event => {
   if (!confirm('Accept this provider\'s quote?')) return;
 
   button.disabled = true;
-
   $('myRepairsStatus').textContent = 'Accepting quote...';
 
   const { error } = await db
@@ -1280,10 +1743,8 @@ $('myRepairsList').addEventListener('click', async event => {
 
   if (error) {
     button.disabled = false;
-
     $('myRepairsStatus').textContent =
       'Could not accept quote: ' + error.message;
-
     return;
   }
 
@@ -1301,18 +1762,16 @@ $('refreshMyRepairs').onclick = refreshMyRepairs;
 // AUTH STATE CHANGES
 
 db.auth.onAuthStateChange((_event, session) => {
-
   if (session) {
     setTimeout(() => showApp(session.user), 0);
   } else {
     currentProfile = null;
-
+    savedJobIds = [];
     $('app').classList.add('hidden');
     $('auth').classList.remove('hidden');
     $('signout').classList.add('hidden');
     $('homeButton').classList.add('hidden');
   }
-
 });
 
 // START APP
