@@ -489,6 +489,184 @@ footer {
     grid-template-columns:repeat(2,minmax(0,1fr));
   }
 }
+
+/* REVWORKZ — PREMIUM BLACK & BLUE HOME DESIGN */
+
+:root {
+  --bg: #070a0f;
+  --panel: #111a27;
+  --line: #263b55;
+  --blue: #168bff;
+  --blue-light: #48aaff;
+  --muted: #a5b2c2;
+  --white: #f5f8fc;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% 0%, #102746 0%, transparent 48%),
+    #070a0f;
+  letter-spacing: -0.2px;
+}
+
+header {
+  padding: 18px 20px;
+  background: rgba(7,10,15,.94);
+  border-bottom: 1px solid #20344b;
+}
+
+.brand {
+  font-size: 27px;
+  letter-spacing: -1.5px;
+  font-weight: 950;
+}
+
+.hero {
+  padding: 38px 6px 30px;
+}
+
+.hero .eyebrow {
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+}
+
+.hero h1 {
+  font-size: clamp(32px, 7vw, 43px);
+  line-height: 1.08;
+  letter-spacing: -1.8px;
+  font-weight: 900;
+  max-width: 650px;
+}
+
+.hero p {
+  font-size: 18px;
+  line-height: 1.65;
+  max-width: 560px;
+}
+
+.card {
+  background: linear-gradient(145deg, #151f2d, #0d141e);
+  border: 1px solid #293b50;
+  border-radius: 21px;
+  padding: 22px;
+  margin: 20px 0;
+  box-shadow: 0 12px 35px #0005;
+}
+
+#app > .card:first-child {
+  border-color: #315477;
+  background:
+    radial-gradient(ellipse at top right, #153b61 0%, transparent 65%),
+    linear-gradient(145deg, #162333, #0e141e);
+}
+
+#app > .card:first-child h2 {
+  font-size: 27px;
+  font-weight: 850;
+  letter-spacing: -1px;
+}
+
+.mode-switch {
+  gap: 10px;
+  margin: 20px 0 14px;
+}
+
+.mode-button {
+  min-height: 58px;
+  border-radius: 13px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.mode-button.active {
+  background: linear-gradient(135deg, #168bff, #0864d4);
+  box-shadow: 0 5px 22px #168bff35;
+}
+
+#homeDashboard h2 {
+  font-size: 29px;
+  font-weight: 900;
+  letter-spacing: -1px;
+}
+
+#homeDashboard > p {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.dashboard-grid {
+  gap: 13px;
+  margin-top: 23px;
+}
+
+.dashboard-button {
+  min-height: 145px;
+  padding: 20px 12px;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #1a2a3d, #101a27);
+  border: 1px solid #344b66;
+  font-size: 18px;
+  font-weight: 850;
+  line-height: 1.9;
+  transition: all .2s ease;
+}
+
+.dashboard-button:hover {
+  transform: translateY(-3px);
+  border-color: var(--blue);
+  box-shadow: 0 8px 25px #168bff20;
+  background: linear-gradient(145deg, #1b3654, #111c2a);
+}
+
+.dashboard-button small {
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 5px;
+}
+
+button {
+  border-radius: 12px;
+  font-weight: 800;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--blue-light);
+  outline-offset: 3px;
+}
+
+@media(max-width:520px) {
+  main {
+    padding: 16px 15px 70px;
+  }
+
+  .hero {
+    padding: 34px 5px 25px;
+  }
+
+  .hero h1 {
+    font-size: 32px;
+  }
+
+  .card {
+    padding: 19px;
+    border-radius: 19px;
+  }
+
+  .dashboard-button {
+    min-height: 135px;
+    font-size: 17px;
+  }
+
+  header {
+    padding: 16px;
+  }
+
+  .brand {
+    font-size: 23px;
+  }
+}
+
 </style>
 </head>
 
